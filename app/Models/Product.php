@@ -17,17 +17,15 @@ class Product extends Model
         'slug',
         'description',
         'image',
-        'price',
-        'sale_price',
-        'stock',
+
         'sku',
-        'featured',
-        'available',
+        // 'featured',
+        'has_variants',
     ];
 
     protected $casts = [
         'price' => 'decimal:2',
-        'sale_price' => 'decimal:2',
+        'sell_price' => 'decimal:2',
         'featured' => 'boolean',
         'available' => 'boolean',
     ];
@@ -47,13 +45,17 @@ class Product extends Model
         return $this->hasMany(OrderItem::class);
     }
 
+    public function variants(): HasMany {
+        return $this->hasMany(ProductVariant::class);
+    }
+
     /**
      * The price to actually charge: sale price if set and lower, else regular price.
      */
     public function getFinalPriceAttribute(): float
     {
-        if ($this->sale_price && $this->sale_price < $this->price) {
-            return (float) $this->sale_price;
+        if ($this->sell_price && $this->sell_price < $this->price) {
+            return (float) $this->sell_price;
         }
 
         return (float) $this->price;
@@ -61,7 +63,7 @@ class Product extends Model
 
     public function getIsOnSaleAttribute(): bool
     {
-        return $this->sale_price !== null && $this->sale_price < $this->price;
+        return $this->sell_price !== null && $this->sell_price < $this->price;
     }
 
     public function getImageUrlAttribute(): ?string

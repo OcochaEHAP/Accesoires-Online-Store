@@ -1,12 +1,3 @@
-{{-- @extends(layouts.admin)
-
-@section('title', 'Create Product')
-
-@section('content')
-
-@endsection --}}
-
-
 @extends('layouts.admin')
 
 @section('title', 'Products')
@@ -17,16 +8,16 @@
 
     <div class="d-flex justify-content-between align-items-center mb-4">
 
-        <h3 class="mb-0">
-            Products
-        </h3>
+        <div>
+            <h3 class="mb-0">Products</h3>
+            <small class="text-muted">
+                {{ $products->count() }} products
+            </small>
+        </div>
 
-        {{-- <a href="{{ route('products.create') }}" class="btn btn-primary"> --}}
-
+        <a href="{{ route('products.create') }}" class="btn btn-primary">
             <i class="bi bi-plus-lg"></i>
-
             Add Product
-
         </a>
 
     </div>
@@ -34,59 +25,23 @@
 
     <div class="card shadow-sm">
 
-        <div class="card-body">
-
-            <!-- Search -->
-
-            <form class="row mb-3">
-
-                <div class="col-md-4">
-
-                    <input
-                        type="text"
-                        class="form-control"
-                        placeholder="Search products...">
-
-                </div>
-
-                <div class="col-auto">
-
-                    <button class="btn btn-outline-primary">
-
-                        Search
-
-                    </button>
-
-                </div>
-
-            </form>
-
-
-            <!-- Table -->
+        <div class="card-body p-0">
 
             <div class="table-responsive">
 
-                <table class="table table-hover align-middle">
+                <table class="table table-hover align-middle mb-0">
 
                     <thead class="table-light">
 
                         <tr>
 
-                            <th>#</th>
-
-                            <th>Name</th>
-
+                            <th>Product</th>
                             <th>SKU</th>
-
-                            <th>Cost</th>
-
-                            <th>Sell</th>
-
+                            <th>Price</th>
                             <th>Stock</th>
-
+                            <th>Type</th>
                             <th>Status</th>
-
-                            <th width="180">Actions</th>
+                            <th class="text-end">Actions</th>
 
                         </tr>
 
@@ -94,47 +49,182 @@
 
                     <tbody>
 
+                    @forelse($products as $product)
+
+                        @php
+
+                            $defaultVariant = $product->variants->first();
+
+                        @endphp
+
                         <tr>
 
-                            <td>1</td>
-
-                            <td>Attack Shark X11</td>
-
-                            <td>ERG-001</td>
-
-                            <td>$20</td>
-
-                            <td>$35</td>
-
-                            <td>15</td>
-
+                            {{-- Product --}}
                             <td>
 
-                                <span class="badge bg-success">
+                                <div class="fw-semibold">
+                                    {{ $product->name }}
+                                </div>
 
-                                    Active
-
-                                </span>
+                                <small class="text-muted">
+                                    {{ $product->description }}
+                                </small>
 
                             </td>
 
+                            {{-- SKU --}}
                             <td>
 
-                                <button class="btn btn-sm btn-warning">
+                                {{ $product->sku }}
 
-                                    <i class="bi bi-pencil"></i>
+                            </td>
 
-                                </button>
+                            {{-- Price --}}
+                            <td>
 
-                                <button class="btn btn-sm btn-danger">
+                                @if($product->has_variants)
 
-                                    <i class="bi bi-trash"></i>
+                                    {{ $product->variants->min('sell_price') }}
 
-                                </button>
+                                    @if($product->variants->min('sell_price') != $product->variants->max('sell_price'))
+
+                                        -
+                                        {{ $product->variants->max('sell_price') }}
+
+                                    @endif
+
+                                @else
+
+                                    {{ $defaultVariant->sell_price }}
+
+                                @endif
+
+                            </td>
+
+                            {{-- Stock --}}
+                            <td>
+
+                                @if($product->has_variants)
+
+                                    {{ $product->variants->sum('stock') }}
+
+                                @else
+
+                                    {{ $defaultVariant->stock }}
+
+                                @endif
+
+                            </td>
+
+                            {{-- Type --}}
+                            <td>
+
+                                @if($product->has_variants)
+
+                                    <button
+                                        class="btn btn-sm btn-outline-primary"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#variantsModal{{ $product->id }}">
+
+                                        {{ $product->variants->count() }} Variants
+
+                                    </button>
+
+                                @else
+
+                                    <span class="badge bg-secondary">
+                                        Simple
+                                    </span>
+
+                                @endif
+
+                            </td>
+
+                            {{-- Status --}}
+                            <td>
+
+                                @php
+                                    $stock = $product->has_variants
+                                        ? $product->variants->sum('stock')
+                                        : $defaultVariant->stock;
+                                @endphp
+
+                                @if($stock > 0)
+
+                                    <span class="badge bg-success">
+                                        In Stock
+                                    </span>
+
+                                @else
+
+                                    <span class="badge bg-danger">
+                                        Out of Stock
+                                    </span>
+
+                                @endif
+
+                            </td>
+
+                            {{-- Actions --}}
+                            <td class="text-end">
+
+                                <a
+                                    {{-- href="{{ route('products.edit', $product) }}" --}}
+                                    class="btn btn-sm btn-warning">
+
+                                    Edit
+
+                                </a>
+
+                                <form
+                                    {{-- action="{{ route('products.destroy', $product) }}" --}}
+                                    method="POST"
+                                    class="d-inline">
+
+                                    @csrf
+                                    @method('DELETE')
+
+                                    <button
+                                        class="btn btn-sm btn-danger"
+                                        onclick="return confirm('Delete this product?')">
+
+                                        Delete
+
+                                    </button>
+
+                                </form>
 
                             </td>
 
                         </tr>
+
+                    @empty
+
+                        <tr>
+
+                            <td colspan="7" class="text-center py-5">
+
+                                <h5 class="mb-1">
+                                    No products found
+                                </h5>
+
+                                <p class="text-muted mb-3">
+                                    Your catalog is empty.
+                                </p>
+
+                                <a
+                                    href="{{ route('products.create') }}"
+                                    class="btn btn-primary">
+
+                                    Add your first product
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                    @endforelse
 
                     </tbody>
 
@@ -147,5 +237,87 @@
     </div>
 
 </div>
+
+
+{{-- Variant Modals --}}
+
+@foreach($products as $product)
+
+    @if($product->has_variants)
+
+        <div
+            class="modal fade"
+            id="variantsModal{{ $product->id }}"
+            tabindex="-1">
+
+            <div class="modal-dialog modal-lg">
+
+                <div class="modal-content">
+
+                    <div class="modal-header">
+
+                        <h5 class="modal-title">
+
+                            {{ $product->name }}
+
+                        </h5>
+
+                        <button
+                            class="btn-close"
+                            data-bs-dismiss="modal">
+                        </button>
+
+                    </div>
+
+                    <div class="modal-body">
+
+                        <table class="table table-bordered align-middle">
+
+                            <thead>
+
+                                <tr>
+
+                                    <th>Variant</th>
+                                    <th>Cost</th>
+                                    <th>Sell</th>
+                                    <th>Stock</th>
+
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                            @foreach($product->variants as $variant)
+
+                                <tr>
+
+                                    <td>{{ $variant->name }}</td>
+
+                                    <td>{{ $variant->cost_price }}</td>
+
+                                    <td>{{ $variant->sell_price }}</td>
+
+                                    <td>{{ $variant->stock }}</td>
+
+                                </tr>
+
+                            @endforeach
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    @endif
+
+@endforeach
 
 @endsection
