@@ -169,7 +169,7 @@
                             <td class="text-end">
 
                                 <a
-                                    {{-- href="{{ route('products.edit', $product) }}" --}}
+                                    href="{{ route('products.edit', $product) }}"
                                     class="btn btn-sm btn-warning">
 
                                     Edit
@@ -177,7 +177,7 @@
                                 </a>
 
                                 <form
-                                    {{-- action="{{ route('products.destroy', $product) }}" --}}
+                                    action="{{ route('products.destroy', $product) }}"
                                     method="POST"
                                     class="d-inline">
 
@@ -186,7 +186,7 @@
 
                                     <button
                                         class="btn btn-sm btn-danger"
-                                        onclick="return confirm('Delete this product?')">
+                                        type="submit">
 
                                         Delete
 

@@ -16,7 +16,7 @@ class Product extends Model
         'name',
         'slug',
         'description',
-        'image',
+        // 'image',
 
         'sku',
         // 'featured',

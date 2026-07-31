@@ -28,6 +28,13 @@ Route::prefix('admin')->group(function () {
 
         });
 
+
+    Route::get('/{product}/edit', [ProductController::class, 'edit'])
+    ->name('products.edit');
+
+    Route::put('/{product}/edit', [ProductController::class, 'update'])->name('products.update');
+    Route::delete('/{product}/delete', [ProductController::class, 'destroy'])->name('products.destroy');
+
 });
 
 // Route::get('/', function () {
