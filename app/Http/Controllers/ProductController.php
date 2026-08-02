@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Models\ProductImage;
 use Illuminate\Http\Request;
 use  Illuminate\Validation\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
 {
@@ -82,7 +84,7 @@ class ProductController extends Controller
 
     public function edit(Product $product)
         {
-            $product->load('variants');
+            $product->load('variants', 'images');
 
             return view('admin.products.edit', compact('product'));
         }
@@ -144,6 +146,27 @@ class ProductController extends Controller
 
             });
 
+
+
+            if ($request->hasFile('images')) {
+
+            $lastSortOrder = $product->images()->max('sort_order') ?? -1;
+
+            foreach ($request->file('images') as $image) {
+
+                $lastSortOrder++;
+
+                $filename = $image->store('products', 'public');
+
+                $product->images()->create([
+                    'image' => $filename,
+                    'sort_order' => $lastSortOrder,
+                ]);
+            }
+        }
+
+
+
                 $product->update([
                 'has_variants' => $product->variants()->count() > 1,
             ]);
@@ -154,7 +177,21 @@ class ProductController extends Controller
                 ->with('success', 'Product updated successfully.');
         }
 
+        public function deleteImage(Product $product, ProductImage $image) {
 
+        if ($image->product_id != $product->id) {
+            abort(404);
+        }    else {
+            Storage::disk('public')->delete($image->image);
+
+            $image->delete();
+
+
+            return back()->with('image delted succefully');
+        }
+
+
+        }
 
         public function destroy(Product $product) {
             $product->delete();

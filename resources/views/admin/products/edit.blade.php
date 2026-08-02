@@ -125,6 +125,7 @@
     </div>
 
 </div>
+
                         {{-- variant row template --}}
 <div id="variants-container">
 
@@ -291,6 +292,72 @@
 
                     </form>
 
+
+
+
+
+                <div class="card shadow-sm mb-4">
+
+    <div class="card-header">
+        <h5 class="mb-0">
+            Product Images
+        </h5>
+    </div>
+
+    <div class="card-body">
+
+        @if($product->images->count())
+
+            <div class="row g-3">
+
+                @foreach($product->images as $image)
+
+<div id="image-{{ $image->id }}" class="col-md-3">
+    <div class="card">
+
+        <img
+            src="{{ asset('storage/' . $image->image) }}"
+            class="card-img-top"
+            style="height:180px; object-fit:cover;"
+        >
+
+        <div class="card-body text-center">
+
+            <button
+                type="button"
+                class="btn btn-sm btn-outline-danger delete-image"
+                data-url="{{ route('products.images.destroy', [$product, $image]) }}"
+                data-id="{{ $image->id }}"
+            >
+                <i class="bi bi-trash"></i>
+                Delete
+            </button>
+
+        </div>
+    </div>
+</div>
+                    @endforeach
+
+            </div>
+
+        @else
+
+            <div class="text-center text-muted py-4">
+
+                <i class="bi bi-image fs-1"></i>
+
+                <p class="mb-0 mt-2">
+                    No images uploaded.
+                </p>
+
+            </div>
+
+        @endif
+
+    </div>
+
+</div>
+
         </div>
 
     </div>
@@ -452,6 +519,46 @@ input.addEventListener('change', function () {
     });
 
 });
+
+
+
+
+
+
+document.querySelectorAll('.delete-image').forEach(button => {
+
+    button.addEventListener('click', async function () {
+
+        const url = this.dataset.url;
+        const imageId = this.dataset.id;
+
+
+        const response = await fetch(url, {
+
+            method: 'DELETE',
+
+            headers: {
+                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                'Accept': 'application/json'
+            }
+
+        });
+
+        
+
+            document
+                .getElementById(`image-${imageId}`)
+                .remove();
+
+
+
+    });
+
+});
+
+
+
+
 </script>
 
 @endsection

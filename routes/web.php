@@ -10,12 +10,6 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin')->group(function () {
     Route::prefix('products')->group(function () {
-        // Route::get('/', [App\Http\Controllers\Admin\ProductController::class, 'index'])->name('products.index');
-        // Route::get('/create', [App\Http\Controllers\Admin\ProductController::class, 'create'])->name('products.create');
-        // Route::post('/', [App\Http\Controllers\Admin\ProductController::class, 'store'])->name('products.store');
-        // Route::get('/{product}/edit', [App\Http\Controllers\Admin\ProductController::class, 'edit'])->name('products.edit');
-        // Route::put('/{product}', [App\Http\Controllers\Admin\ProductController::class, 'update'])->name('products.update');
-        // Route::delete('/{product}', [App\Http\Controllers\Admin\ProductController::class, 'destroy'])->name('products.destroy');
     Route::get('/', [ProductController::class, 'index'])->name('products.index');
 
 
@@ -26,7 +20,7 @@ Route::prefix('admin')->group(function () {
 
     Route::post('/store' , [ProductController::class, 'store'])->name('products.store');
 
-        });
+
 
 
     Route::get('/{product}/edit', [ProductController::class, 'edit'])
@@ -34,7 +28,8 @@ Route::prefix('admin')->group(function () {
 
     Route::put('/{product}/edit', [ProductController::class, 'update'])->name('products.update');
     Route::delete('/{product}/delete', [ProductController::class, 'destroy'])->name('products.destroy');
-
+    Route::delete('/{product}/images/{image}', [ProductController::class, 'deleteImage'])->name('products.images.destroy');
+});
 });
 
 // Route::get('/', function () {
