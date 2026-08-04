@@ -18,4 +18,16 @@ class StoreProductController extends Controller
 
         return view('products.index', compact('products'));
     }
+
+    public function show($slug)
+        {
+            $product = Product::with([
+                'images',
+                'variants'
+            ])
+            ->where('slug', $slug)
+            ->firstOrFail();
+
+            return view('products.show', compact('product'));
+        }
 }
