@@ -1,645 +1,336 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 
 <head>
 
     <meta charset="UTF-8">
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
 
     <title>
         @yield('title', 'ErebusGear')
     </title>
 
+
     <!-- Bootstrap -->
+
     <link
         href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
         rel="stylesheet"
     >
 
+
     <!-- Bootstrap Icons -->
+
     <link
         href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"
         rel="stylesheet"
     >
 
-    <style>
+<style>
 
-        :root {
-            --bg-dark: #080b1a;
-            --bg-secondary: #0d1126;
-            --bg-card: #111630;
+    /*
+        Brand palette — pulled directly from the logo:
+        the bolt runs from violet to electric cyan, so
+        those are the only two accent colors used site-wide.
+    */
+    :root {
+        --erebus-violet: #a020f0;
+        --erebus-cyan: #06c7e8;
 
-            --violet: #7c3aed;
-            --violet-light: #a78bfa;
+        --erebus-violet-rgb: 160, 32, 240;
+        --erebus-cyan-rgb: 6, 199, 232;
 
-            --text-main: #f5f3ff;
-            --text-muted: #a5a7bd;
+        --erebus-bg: #05060d;
+        --erebus-bg-light: #0b0e1c;
+        --erebus-border: #1c2036;
+    }
 
-            --border: rgba(167, 139, 250, 0.15);
-        }
+.erebus-bg {
+    background-color: var(--erebus-bg);
 
+    background-image:
+        radial-gradient(circle at 15% 20%, rgba(160, 32, 240, .35), transparent 20%),
+        radial-gradient(circle at 85% 75%, rgba(6, 199, 232, .30), transparent 25%),
+        radial-gradient(circle at 50% 100%, rgba(160, 32, 240, .15), transparent 30%);
 
-        * {
-            box-sizing: border-box;
-        }
+    background-attachment: fixed;
+}
+    body {
 
+         /* background: linear-gradient(
+            8deg,
+            var(--erebus-violet),
+            var(--erebus-bg),
+            var(--erebus-cyan) */
+        );
+        /* background-color: rgba(var(--erebus-bg)); */
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
 
-        body {
 
-            background: var(--bg-dark);
+    /* Logo mark */
 
-            color: var(--text-main);
+    .erebus-logo-img {
+        height: 44px;
+        width: auto;
+        filter: drop-shadow(0 0 10px rgba(var(--erebus-cyan-rgb), .25));
+    }
 
-            font-family: Arial, sans-serif;
 
-        }
+    /* Gradient text (violet -> cyan) */
 
+    .erebus-gradient-text {
+        background: linear-gradient(
+            90deg,
+            var(--erebus-violet),
+            var(--erebus-cyan)
+        );
 
-        /* =========================
-           NAVBAR
-        ========================= */
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
 
-        .store-navbar {
+        background-clip: text;
+    }
 
-            background: rgba(8, 11, 26, 0.85);
 
-            backdrop-filter: blur(12px);
+    /* Solid gradient surface */
 
-            border-bottom: 1px solid var(--border);
+    .erebus-gradient {
+        background: linear-gradient(
+            90deg,
+            var(--erebus-violet) 0%,
+            var(--erebus-cyan) 100%
+        );
+    }
 
-        }
 
+    /* Primary button */
 
-        .navbar-brand {
+    .btn-erebus {
+        border: none;
 
-            color: white !important;
+        color: #fff;
 
-            font-weight: 700;
+        background: linear-gradient(
+            90deg,
+            var(--erebus-violet),
+            var(--erebus-cyan)
+        );
 
-            letter-spacing: 1px;
+        transition: .2s ease;
+    }
 
-        }
 
+    .btn-erebus:hover {
+        color: #fff;
 
-        .navbar-brand span {
+        transform: translateY(-2px);
 
-            color: var(--violet-light);
+        box-shadow:
+            0 8px 25px rgba(var(--erebus-cyan-rgb), .3);
+    }
 
-        }
 
+    /* Outline button */
 
-        .nav-link {
+    .btn-erebus-outline {
+        border: 1px solid var(--erebus-cyan);
 
-            color: var(--text-muted) !important;
+        color: var(--erebus-cyan);
 
-            transition: .2s;
+        background: transparent;
 
-        }
+        transition: .2s ease;
+    }
 
 
-        .nav-link:hover {
+    .btn-erebus-outline:hover {
+        color: var(--erebus-bg);
 
-            color: white !important;
+        background: var(--erebus-cyan);
 
-        }
+        box-shadow: 0 8px 25px rgba(var(--erebus-cyan-rgb), .25);
+    }
 
 
-        .cart-button {
+    /* Gradient border */
 
-            position: relative;
+    .erebus-border {
+        border: 1px solid transparent;
 
-            color: white;
-
-            font-size: 1.2rem;
-
-        }
-
-
-        .cart-count {
-
-            position: absolute;
-
-            top: -7px;
-
-            right: -9px;
-
-            background: var(--violet);
-
-            color: white;
-
-            font-size: .65rem;
-
-            width: 18px;
-
-            height: 18px;
-
-            border-radius: 50%;
-
-            display: flex;
-
-            align-items: center;
-
-            justify-content: center;
-
-        }
-
-
-        /* =========================
-           HERO
-        ========================= */
-
-        .hero {
-
-            min-height: 80vh;
-
-            display: flex;
-
-            align-items: center;
-
-            position: relative;
-
-            overflow: hidden;
-
-            background:
-
-                radial-gradient(
-                    circle at 75% 40%,
-                    rgba(124, 58, 237, .22),
-                    transparent 35%
-                );
-
-        }
-
-
-        .hero::before {
-
-            content: "";
-
-            position: absolute;
-
-            width: 500px;
-
-            height: 500px;
-
-            background: rgba(79, 70, 229, .12);
-
-            filter: blur(120px);
-
-            border-radius: 50%;
-
-            right: -100px;
-
-            top: 100px;
-
-        }
-
-
-        .hero-badge {
-
-            display: inline-block;
-
-            padding: 7px 14px;
-
-            border: 1px solid rgba(167, 139, 250, .3);
-
-            border-radius: 50px;
-
-            color: var(--violet-light);
-
-            background: rgba(124, 58, 237, .08);
-
-            font-size: .8rem;
-
-            text-transform: uppercase;
-
-            letter-spacing: 1px;
-
-        }
-
-
-        .hero h1 {
-
-            font-size: clamp(3rem, 6vw, 5.5rem);
-
-            font-weight: 800;
-
-            line-height: 1;
-
-            letter-spacing: -3px;
-
-        }
-
-
-        .hero h1 span {
-
-            background: linear-gradient(
+        background:
+            linear-gradient(var(--erebus-bg-light), var(--erebus-bg-light)) padding-box,
+            linear-gradient(
                 90deg,
-                #8b5cf6,
-                #c4b5fd
-            );
+                var(--erebus-violet),
+                var(--erebus-cyan)
+            ) border-box;
+    }
 
-            -webkit-background-clip: text;
 
-            -webkit-text-fill-color: transparent;
+    /* Navbar */
 
-        }
+    .erebus-navbar {
+        background-color: rgba(5, 6, 13, .95);
+        border-bottom: 1px solid var(--erebus-border) !important;
+        backdrop-filter: blur(6px);
+    }
 
 
-        .hero p {
+    /* Nav links */
 
-            color: var(--text-muted);
+    .erebus-navbar .nav-link {
+        color: #aeb4c7;
+        transition: .2s ease;
+    }
 
-            max-width: 550px;
 
-            font-size: 1.1rem;
+    .erebus-navbar .nav-link:hover,
+    .erebus-navbar .nav-link.active {
+        color: var(--erebus-cyan);
+    }
 
-            line-height: 1.8;
 
-        }
+    /* General links */
 
+    .erebus-link {
+        color: #aeb4c7;
+        transition: .2s ease;
+    }
 
-        /* =========================
-           BUTTONS
-        ========================= */
 
-        .btn-violet {
+    .erebus-link:hover {
+        color: var(--erebus-cyan);
+    }
 
-            background: var(--violet);
 
-            color: white;
+    /* Footer */
 
-            border: none;
+    .erebus-footer {
+        background-color: #000 !important;
+        border-top: 1px solid var(--erebus-border) !important;
+    }
 
-            padding: 12px 25px;
 
-            border-radius: 8px;
+    .erebus-footer a {
+        text-decoration: none;
+    }
 
-            transition: .2s;
 
-        }
+    .erebus-footer a:hover {
+        color: var(--erebus-cyan) !important;
+    }
 
-
-        .btn-violet:hover {
-
-            background: #6d28d9;
-
-            color: white;
-
-            transform: translateY(-2px);
-
-        }
-
-
-        .btn-outline-violet {
-
-            border: 1px solid var(--violet);
-
-            color: var(--violet-light);
-
-            padding: 12px 25px;
-
-            border-radius: 8px;
-
-        }
-
-
-        .btn-outline-violet:hover {
-
-            background: var(--violet);
-
-            color: white;
-
-        }
-
-
-        /* =========================
-           SECTIONS
-        ========================= */
-
-        .section {
-
-            padding: 100px 0;
-
-        }
-
-
-        .section-dark {
-
-            background: var(--bg-secondary);
-
-        }
-
-
-        .section-title {
-
-            font-weight: 700;
-
-            font-size: 2.3rem;
-
-        }
-
-
-        .section-subtitle {
-
-            color: var(--text-muted);
-
-        }
-
-
-        /* =========================
-           PRODUCT CARDS
-        ========================= */
-
-        .product-card {
-
-            background: var(--bg-card);
-
-            border: 1px solid var(--border);
-
-            border-radius: 14px;
-
-            overflow: hidden;
-
-            height: 100%;
-
-            transition: .25s;
-
-        }
-
-
-        .product-card:hover {
-
-            transform: translateY(-5px);
-
-            border-color: rgba(167, 139, 250, .4);
-
-            box-shadow:
-                0 15px 40px rgba(0, 0, 0, .3);
-
-        }
-
-
-        .product-image {
-
-            height: 240px;
-
-            width: 100%;
-
-            object-fit: cover;
-
-            background: #0b0e20;
-
-        }
-
-
-        .product-card-body {
-
-            padding: 20px;
-
-        }
-
-
-        .product-name {
-
-            color: white;
-
-            font-weight: 600;
-
-        }
-
-
-        .product-price {
-
-            color: var(--violet-light);
-
-            font-size: 1.1rem;
-
-            font-weight: 700;
-
-        }
-
-
-        /* =========================
-           ABOUT
-        ========================= */
-
-        .about-box {
-
-            background: linear-gradient(
-                135deg,
-                rgba(124, 58, 237, .12),
-                rgba(30, 41, 100, .15)
-            );
-
-            border: 1px solid var(--border);
-
-            border-radius: 20px;
-
-            padding: 60px;
-
-        }
-
-
-        /* =========================
-           WHY US
-        ========================= */
-
-        .feature-box {
-
-            padding: 30px;
-
-            border: 1px solid var(--border);
-
-            background: var(--bg-card);
-
-            border-radius: 14px;
-
-        }
-
-
-        .feature-icon {
-
-            width: 50px;
-
-            height: 50px;
-
-            display: flex;
-
-            align-items: center;
-
-            justify-content: center;
-
-            background: rgba(124, 58, 237, .15);
-
-            color: var(--violet-light);
-
-            border-radius: 10px;
-
-            font-size: 1.3rem;
-
-        }
-
-
-        .feature-box p {
-
-            color: var(--text-muted);
-
-        }
-
-
-        /* =========================
-           FOOTER
-        ========================= */
-
-        footer {
-
-            background: #060816;
-
-            border-top: 1px solid var(--border);
-
-            padding: 60px 0 30px;
-
-        }
-
-
-        footer p {
-
-            color: var(--text-muted);
-
-        }
-
-
-        .footer-link {
-
-            color: var(--text-muted);
-
-            text-decoration: none;
-
-            transition: .2s;
-
-        }
-
-
-        .footer-link:hover {
-
-            color: var(--violet-light);
-
-        }
-
-
-        .social-link {
-
-            color: var(--text-muted);
-
-            font-size: 1.2rem;
-
-            margin-right: 15px;
-
-            transition: .2s;
-
-        }
-
-
-        .social-link:hover {
-
-            color: var(--violet-light);
-
-        }
-
-
-    </style>
-
+</style>
 </head>
 
 
-<body>
+<body class="bg-dark text-light erebus-bg">
 
 
-<!-- =========================
-     NAVBAR
-========================= -->
+    <!-- NAVBAR -->
 
-<nav class="navbar navbar-expand-lg store-navbar sticky-top">
+    <nav class="navbar navbar-expand-lg navbar-dark erebus-navbar">
 
-    <div class="container">
+        <div class="container">
 
-        <a class="navbar-brand" href="{{ route('home') }}">
-
-            EREBUS<span>GEAR</span>
-
-        </a>
+            <a
+                class="navbar-brand d-flex align-items-center gap-2"
+                href="/"
+            >
 
 
-        <button
-            class="navbar-toggler"
-            type="button"
-            data-bs-toggle="collapse"
-            data-bs-target="#storeNavbar"
-        >
-
-            <i class="bi bi-list text-white fs-3"></i>
-
-        </button>
+                <span class="fw-bold erebus-gradient-text">
+                    EREBUSGEAR
+                </span>
+            </a>
 
 
-        <div
-            class="collapse navbar-collapse"
-            id="storeNavbar"
-        >
+            <button
+                class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#mainNavbar"
+                aria-controls="mainNavbar"
+                aria-expanded="false"
+                aria-label="Ouvrir le menu"
+            >
 
-            <ul class="navbar-nav mx-auto gap-lg-3">
+                <span class="navbar-toggler-icon"></span>
 
-                <li class="nav-item">
-
-                    <a
-                        class="nav-link"
-                        href="{{ route('home') }}"
-                    >
-                        Home
-                    </a>
-
-                </li>
+            </button>
 
 
-                <li class="nav-item">
+            <div
+                class="collapse navbar-collapse"
+                id="mainNavbar"
+            >
 
-                    <a
-                        class="nav-link"
-                        href="{{ route('products.index') }}"
-                    >
-                        Products
-                    </a>
+                <ul class="navbar-nav mx-auto">
 
-                </li>
+                    <li class="nav-item">
 
+                        <a
+                            class="nav-link"
+                            href="/"
+                        >
+                            Accueil
+                        </a>
 
-                <li class="nav-item">
-
-                    <a
-                        class="nav-link"
-                        href="#about"
-                    >
-                        About
-                    </a>
-
-                </li>
-
-            </ul>
+                    </li>
 
 
-            <div class="d-flex align-items-center">
+                    <li class="nav-item">
+
+                        <a
+                            class="nav-link"
+                            href="/products"
+                        >
+                            Produits
+                        </a>
+
+                    </li>
+
+
+                    <li class="nav-item">
+
+                        <a
+                            class="nav-link"
+                            href="/#about"
+                        >
+                            À propos
+                        </a>
+
+                    </li>
+
+
+
+                    <li class="nav-item">
+
+                        <a
+                            class="nav-link"
+                            href="/#engagments"
+                        >
+                            Nos Engagments
+                        </a>
+
+                    </li>
+
+                </ul>
+
 
                 <a
                     href="#"
-                    class="cart-button text-decoration-none"
+                    class="btn btn-erebus-outline"
                 >
 
-                    <i class="bi bi-bag"></i>
+                    <i class="bi bi-cart3"></i>
 
-                    <span class="cart-count">
-                        0
-                    </span>
+                    Panier
 
                 </a>
 
@@ -647,153 +338,162 @@
 
         </div>
 
-    </div>
-
-</nav>
+    </nav>
 
 
-<!-- =========================
-     CONTENT
-========================= -->
+    <!-- CONTENT -->
 
-<main>
+    <main>
 
-    @yield('content')
+        @yield('content')
 
-</main>
+    </main>
 
 
-<!-- =========================
-     FOOTER
-========================= -->
+    <!-- FOOTER -->
 
-<footer>
+    <footer class="erebus-footer mt-5">
 
-    <div class="container">
+        <div class="container py-5">
 
-        <div class="row g-5">
+            <div class="row g-4">
 
-            <div class="col-lg-5">
 
-                <h4 class="fw-bold">
+                <div class="col-md-6">
 
-                    EREBUS<span style="color:#a78bfa">
-                        GEAR
-                    </span>
+                    <h5 class="fw-bold d-flex align-items-center gap-2">
 
-                </h4>
 
-                <p class="mt-3">
 
-                    Smart accessories and modern technology
-                    for everyday life.
+                        <span class="erebus-gradient-text">
+                            EREBUSGEAR
+                        </span>
 
-                </p>
+                    </h5>
 
-                <div class="mt-4">
 
-                    <a href="#" class="social-link">
-                        <i class="bi bi-instagram"></i>
-                    </a>
+                    <p class="text-secondary mb-0">
 
-                    <a href="#" class="social-link">
-                        <i class="bi bi-facebook"></i>
-                    </a>
+                        Des accessoires intelligents et modernes
+                        pour votre quotidien.
 
-                    <a href="#" class="social-link">
-                        <i class="bi bi-tiktok"></i>
-                    </a>
+                    </p>
+
+                </div>
+
+
+                <div class="col-md-3">
+
+                    <h6 class="erebus-gradient-text">
+                        Navigation
+                    </h6>
+
+
+                    <ul class="list-unstyled">
+
+                        <li class="mb-2">
+
+                            <a
+                                href="/"
+                                class="erebus-link"
+                            >
+                                Accueil
+                            </a>
+
+                        </li>
+
+
+                        <li class="mb-2">
+
+                            <a
+                                href="/products"
+                                class="erebus-link"
+                            >
+                                Produits
+                            </a>
+
+                        </li>
+
+
+                        <li class="mb-2">
+
+                            <a
+                                href="/#about"
+                                class="erebus-link"
+                            >
+                                À propos
+                            </a>
+
+                        </li>
+
+                        <li>
+
+                            <a
+                                href="/#engagments"
+                                class="erebus-link"
+                            >
+                                Nos Engagments
+                            </a>
+
+                        </li>
+
+                    </ul>
+
+                </div>
+
+
+                <div class="col-md-3">
+
+                    <h6 class="erebus-gradient-text">
+                        Suivez-nous
+                    </h6>
+
+
+                    <div class="d-flex gap-3 fs-5">
+
+                        <a href="https://www.instagram.com/erebusgear/" class="erebus-link">
+                            <i class="bi bi-instagram"></i>
+                        </a>
+
+                        <a href="#" class="erebus-link">
+                            <i class="bi bi-facebook"></i>
+                        </a>
+
+                        <a href="#" class="erebus-link">
+                            <i class="bi bi-tiktok"></i>
+                        </a>
+
+                    </div>
 
                 </div>
 
             </div>
 
 
-            <div class="col-6 col-lg-2">
-
-                <h6 class="text-white fw-bold">
-                    Store
-                </h6>
-
-                <div class="d-flex flex-column gap-2 mt-3">
-
-                    <a
-                        href="{{ route('home') }}"
-                        class="footer-link"
-                    >
-                        Home
-                    </a>
-
-                    <a
-                        href="{{ route('products.index') }}"
-                        class="footer-link"
-                    >
-                        Products
-                    </a>
-
-                    <a
-                        href="#"
-                        class="footer-link"
-                    >
-                        Cart
-                    </a>
-
-                </div>
-
-            </div>
+            <hr style="border-color: var(--erebus-border);" class="my-4">
 
 
-            <div class="col-6 col-lg-2">
+            <p class="text-center text-secondary mb-0">
 
-                <h6 class="text-white fw-bold">
-                    Information
-                </h6>
+                <small>
 
-                <div class="d-flex flex-column gap-2 mt-3">
+                    © {{ date('Y') }} ErebusGear —
+                    Tous droits réservés.
 
-                    <a href="#about" class="footer-link">
-                        About Us
-                    </a>
-
-                    <a href="#" class="footer-link">
-                        Contact
-                    </a>
-
-                </div>
-
-            </div>
-
-        </div>
-
-
-        <hr class="my-5 border-secondary">
-
-
-        <div class="d-flex justify-content-between flex-wrap gap-2">
-
-            <p class="mb-0">
-
-                © {{ date('Y') }} ErebusGear.
-                All rights reserved.
+                </small>
 
             </p>
 
-            <p class="mb-0">
-
-                Built with Laravel.
-
-            </p>
-
         </div>
 
-    </div>
-
-</footer>
+    </footer>
 
 
-<script
-    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js">
-</script>
+    <!-- Bootstrap JS -->
+
+    <script
+        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"
+    ></script>
 
 </body>
 

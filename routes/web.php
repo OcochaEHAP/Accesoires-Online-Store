@@ -32,6 +32,15 @@ Route::prefix('admin')->group(function () {
 });
 });
 
+
+
+
+
+
+Route::get('/', function () {
+    return view('home');
+});
+
 // Route::get('/', function () {
 //     return view('admin.products.index');
 // });
