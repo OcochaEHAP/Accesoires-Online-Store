@@ -49,6 +49,13 @@ class Product extends Model
         return $this->hasMany(ProductVariant::class);
     }
 
+
+        public function options()
+    {
+        return $this->hasMany(ProductOption::class);
+    }
+
+
     /**
      * The price to actually charge: sale price if set and lower, else regular price.
      */

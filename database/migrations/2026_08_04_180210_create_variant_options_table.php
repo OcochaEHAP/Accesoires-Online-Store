@@ -11,10 +11,15 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('variant_options', function (Blueprint $table) {
+        Schema::create('product_options', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('product_id')->constrained()->cascadeOnDelete();
+            $table->string('name'); // e.g. "Model", "Color"
+            $table->unsignedInteger('sort_order')->default(0);
             $table->timestamps();
-        });
+
+            $table->unique(['product_id', 'name']);
+});
     }
 
     /**
