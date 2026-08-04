@@ -68,7 +68,7 @@ class ProductController extends Controller
             }
         }
 
-
+        return redirect()->route('products.create');
 
         }
 
@@ -159,7 +159,7 @@ class ProductController extends Controller
                 $filename = $image->store('products', 'public');
 
                 $product->images()->create([
-                    'image' => $filename,
+                    'image' => basename($filename),
                     'sort_order' => $lastSortOrder,
                 ]);
             }

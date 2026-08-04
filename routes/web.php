@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\StoreProductController;
 use App\Models\Product;
 use Illuminate\Support\Facades\Route;
 
@@ -40,6 +41,8 @@ Route::prefix('admin')->group(function () {
 Route::get('/', function () {
     return view('home');
 });
+
+Route::get('/products', [StoreProductController::class, 'index'])->name('products.store.index');
 
 // Route::get('/', function () {
 //     return view('admin.products.index');

@@ -316,7 +316,7 @@
     <div class="card">
 
         <img
-            src="{{ asset('storage/' . $image->image) }}"
+            src="{{ asset('storage/products/' . $image->image) }}"
             class="card-img-top"
             style="height:180px; object-fit:cover;"
         >
@@ -544,7 +544,7 @@ document.querySelectorAll('.delete-image').forEach(button => {
 
         });
 
-        
+
 
             document
                 .getElementById(`image-${imageId}`)
