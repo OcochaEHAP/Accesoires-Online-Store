@@ -50,10 +50,7 @@ class Product extends Model
     }
 
 
-        public function options()
-    {
-        return $this->hasMany(ProductOption::class);
-    }
+
 
 
     /**
