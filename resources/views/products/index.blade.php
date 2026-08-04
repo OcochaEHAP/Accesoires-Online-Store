@@ -128,7 +128,7 @@
                             <!-- Button -->
 
                             <a
-                                {{-- href="{{ route('store.products.show', $product->slug) }}" --}}
+                                href="{{ route('products.store.show', $product->slug) }}"
                                 class="btn btn-outline-primary mt-auto"
                             >
 

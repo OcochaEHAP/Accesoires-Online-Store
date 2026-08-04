@@ -43,6 +43,7 @@ Route::get('/', function () {
 });
 
 Route::get('/products', [StoreProductController::class, 'index'])->name('products.store.index');
+Route::get('/products/{slug}', [StoreProductController::class, 'show'])->name('products.store.show');
 
 // Route::get('/', function () {
 //     return view('admin.products.index');
