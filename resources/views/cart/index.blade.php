@@ -299,7 +299,7 @@
 
                         {{-- CHECKOUT --}}
                         <a
-                            href="#"
+                            href="{{ route('checkout.index') }}"
                             class="btn btn-primary w-100 py-3"
                         >
                             Passer la commande

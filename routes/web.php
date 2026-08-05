@@ -3,6 +3,7 @@
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\StoreProductController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\CheckoutController;
 use App\Models\Product;
 use Illuminate\Support\Facades\Route;
 
@@ -63,5 +64,21 @@ Route::prefix('panier')->name('cart.')->group(function () {
 
     Route::delete('/', [CartController::class, 'clear'])
         ->name('clear');
+
+});
+
+
+
+
+Route::prefix('commande')->name('checkout.')->group(function () {
+
+    Route::get('/', [CheckoutController::class, 'index'])
+        ->name('index');
+
+    Route::post('/', [CheckoutController::class, 'store'])
+        ->name('store');
+
+    Route::get('/confirmation/{order}', [CheckoutController::class, 'confirmation'])
+        ->name('confirmation');
 
 });

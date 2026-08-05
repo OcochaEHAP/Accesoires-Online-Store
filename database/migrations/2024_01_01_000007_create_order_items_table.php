@@ -10,14 +10,23 @@ return new class extends Migration
     {
         Schema::create('order_items', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('order_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('product_id')->nullable()->constrained()->nullOnDelete();
 
-            // Snapshotted at time of order so future price/name changes
-            // never retroactively affect past orders.
+            $table->foreignId('order_id')
+                ->constrained()
+                ->cascadeOnDelete();
+
+            $table->foreignId('product_variant_id')
+                ->constrained('product_variants')
+                ->restrictOnDelete();
+
+            // Snapshot data
             $table->string('product_name');
-            $table->decimal('price', 10, 2);
+            $table->string('variant_name')->nullable();
+
             $table->unsignedInteger('quantity');
+
+            $table->decimal('price', 10, 2);
+            $table->decimal('total', 10, 2);
 
             $table->timestamps();
         });
