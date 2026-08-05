@@ -202,18 +202,37 @@
             {{-- ADD TO CART --}}
             {{-- ========================= --}}
 
-            <button
-                type="button"
-                id="addToCartButton"
-                class="btn btn-primary btn-lg px-4"
-                @disabled(($firstVariant?->stock ?? 0) <= 0)
-            >
+                <form
+                    action="{{ route('cart.add') }}"
+                    method="POST"
+                    id="addToCartForm"
+                >
+                    @csrf
 
-                <i class="bi bi-cart-plus me-2"></i>
+                    <input
+                        type="hidden"
+                        name="variant_id"
+                        id="selectedVariant"
+                        value="{{ $firstVariant?->id }}"
+                    >
 
-                Ajouter au panier
+                    <input
+                        type="hidden"
+                        name="quantity"
+                        value="1"
+                    >
 
-            </button>
+                    <button
+                        type="submit"
+                        id="addToCartButton"
+                        class="btn btn-primary btn-lg px-4"
+                        @disabled(($firstVariant?->stock ?? 0) <= 0)
+                    >
+                        <i class="bi bi-cart-plus me-2"></i>
+                        Ajouter au panier
+                    </button>
+
+            </form>
 
         </div>
 
@@ -256,6 +275,9 @@
             // Select current variant
             this.classList.add('active');
 
+            // selected Variant
+            document.getElementById('selectedVariant').value = this.dataset.id;
+
 
             // Price
             const price = Number(this.dataset.price);
@@ -284,6 +306,120 @@
         });
 
     });
+
+
+
+
+
+
+
+
+
+
+    
+
+document.getElementById('addToCartForm').addEventListener('submit', async function (event) {
+
+    event.preventDefault();
+
+    const form = this;
+    const button = document.getElementById('addToCartButton');
+
+    button.disabled = true;
+
+    try {
+
+        const response = await fetch(form.action, {
+
+            method: 'POST',
+
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
+            },
+
+            body: new FormData(form)
+
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || 'Une erreur est survenue.');
+        }
+
+
+        // Success
+        button.innerHTML = `
+            <i class="bi bi-check-lg me-2"></i>
+            Ajouté au panier
+        `;
+
+
+        // Optional success message
+        showCartMessage(data.message);
+
+
+        // Restore button after a moment
+        setTimeout(() => {
+
+            button.innerHTML = `
+                <i class="bi bi-cart-plus me-2"></i>
+                Ajouter au panier
+            `;
+
+            button.disabled = false;
+
+        }, 1500);
+
+
+    } catch (error) {
+
+        alert(error.message);
+
+        button.disabled = false;
+
+    }
+
+});
+
+
+function showCartMessage(message)
+{
+    // Remove previous message
+    const oldMessage = document.getElementById('cartMessage');
+
+    if (oldMessage) {
+        oldMessage.remove();
+    }
+
+
+    const messageElement = document.createElement('div');
+
+    messageElement.id = 'cartMessage';
+
+    messageElement.className =
+        'alert alert-success mt-3';
+
+    messageElement.innerHTML = `
+        <i class="bi bi-check-circle me-2"></i>
+        ${message}
+    `;
+
+
+    document
+        .getElementById('addToCartForm')
+        .after(messageElement);
+
+
+    setTimeout(() => {
+
+        messageElement.remove();
+
+    }, 3000);
+}
+
+
 
 </script>
 

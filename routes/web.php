@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\StoreProductController;
+use App\Http\Controllers\CartController;
 use App\Models\Product;
 use Illuminate\Support\Facades\Route;
 
@@ -45,6 +46,22 @@ Route::get('/', function () {
 Route::get('/products', [StoreProductController::class, 'index'])->name('products.store.index');
 Route::get('/products/{slug}', [StoreProductController::class, 'show'])->name('products.store.show');
 
-// Route::get('/', function () {
-//     return view('admin.products.index');
-// });
+
+Route::prefix('panier')->name('cart.')->group(function () {
+
+    Route::get('/', [CartController::class, 'index'])
+        ->name('index');
+
+    Route::post('/ajouter', [CartController::class, 'add'])
+        ->name('add');
+
+    Route::put('/{item}', [CartController::class, 'update'])
+        ->name('update');
+
+    Route::delete('/{item}', [CartController::class, 'remove'])
+        ->name('remove');
+
+    Route::delete('/', [CartController::class, 'clear'])
+        ->name('clear');
+
+});

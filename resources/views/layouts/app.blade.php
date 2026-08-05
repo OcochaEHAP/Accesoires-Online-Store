@@ -324,7 +324,7 @@
 
 
                 <a
-                    href="#"
+                    href="/panier"
                     class="btn btn-erebus-outline"
                 >
 
