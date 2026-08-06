@@ -23,6 +23,102 @@
     </div>
 
 
+
+    <form method="GET" class="row g-3 mb-4">
+
+    <div class="col-md-5">
+
+        <input
+            type="text"
+            name="search"
+            class="form-control"
+            placeholder="Nom, SKU ou slug..."
+            value="{{ request('search') }}"
+        >
+
+    </div>
+
+
+    <div class="col-md-2">
+
+    <select
+        name="stock"
+        class="form-select"
+    >
+
+        <option value="">
+            Tous les stocks
+        </option>
+
+        <option
+            value="available"
+            @selected(request('stock') == 'available')
+        >
+            En stock
+        </option>
+
+        <option
+            value="out"
+            @selected(request('stock') == 'out')
+        >
+            Rupture de stock
+        </option>
+
+    </select>
+
+</div>
+
+    <div class="col-md-2">
+
+        <select
+            name="sort"
+            class="form-select"
+        >
+
+            <option
+                value="latest"
+                @selected(request('sort') != 'oldest' && request('sort') != 'name')
+            >
+                Plus récents
+            </option>
+
+            <option
+                value="oldest"
+                @selected(request('sort') == 'oldest')
+            >
+                Plus anciens
+            </option>
+
+            <option
+                value="name"
+                @selected(request('sort') == 'name')
+            >
+                Nom A-Z
+            </option>
+
+        </select>
+
+    </div>
+
+    <div class="col-md-2 d-flex gap-2">
+
+        <button
+            class="btn btn-primary flex-grow-1"
+        >
+            <i class="bi bi-search"></i>
+        </button>
+
+        <a
+            href="{{ route('products.index') }}"
+            class="btn btn-outline-secondary"
+        >
+            <i class="bi bi-arrow-clockwise"></i>
+        </a>
+
+    </div>
+
+</form>
+
     <div class="card shadow-sm">
 
         <div class="card-body p-0">
@@ -234,8 +330,18 @@
 
         </div>
 
-    </div>
 
+
+    </div>
+@if ($products->hasPages())
+
+            <nav class="mt-5 d-flex justify-content-center">
+
+                {{ $products->onEachSide(1)->links('vendor.pagination.store') }}
+
+            </nav>
+
+        @endif
 </div>
 
 

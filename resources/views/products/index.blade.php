@@ -8,6 +8,33 @@
 
     <div class="container py-5">
 
+
+        <form method="GET" action="{{ route('products.store.index') }}" class="mb-5">
+
+            <div class="input-group">
+
+                <span class="input-group-text bg-white border-end-0">
+                    <i class="bi bi-search"></i>
+                </span>
+
+                <input
+                    type="search"
+                    name="search"
+                    class="form-control border-start-0"
+                    placeholder="Rechercher un produit..."
+                    value="{{ request('search') }}"
+                >
+
+                <button class="btn btn-primary px-4">
+                    Rechercher
+                </button>
+
+            </div>
+
+        </form>
+
+
+
         <!-- Header -->
 
         <div class="text-center mb-5">
@@ -167,6 +194,16 @@
             @endforelse
 
         </div>
+
+        @if ($products->hasPages())
+
+            <nav class="mt-5 d-flex justify-content-center">
+
+                {{ $products->onEachSide(1)->links('vendor.pagination.store') }}
+
+            </nav>
+
+        @endif
 
     </div>
 

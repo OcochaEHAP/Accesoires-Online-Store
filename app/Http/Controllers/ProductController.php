@@ -23,7 +23,7 @@ class ProductController extends Controller
                         'has_variants' => 'sometimes|boolean'
                     ]);
 
-                $validated['slug'] = Str::slug($validated['name']);
+                $validated['slug'] = Product::generateUniqueSlug($validated['name']);
                 $product = Product::create($validated);
 
                 if ($request->filled('variants')) {
@@ -73,14 +73,93 @@ class ProductController extends Controller
         }
 
 
-    public function index(Request $request) {
 
-    $products = Product::all();
 
-        return view('admin.products.index', compact('products'));
 
+
+
+
+
+
+public function index(Request $request)
+{
+    $query = Product::query();
+
+    /*
+    |--------------------------------------------------------------------------
+    | Search
+    |--------------------------------------------------------------------------
+    */
+
+    if ($request->filled('search')) {
+
+        $search = $request->search;
+
+        $query->where(function ($q) use ($search) {
+
+            $q->where('name', 'like', "%{$search}%")
+              ->orWhere('sku', 'like', "%{$search}%")
+              ->orWhere('slug', 'like', "%{$search}%");
+
+        });
+    }
+
+
+  /*
+|--------------------------------------------------------------------------
+| Stock
+|--------------------------------------------------------------------------
+*/
+
+if ($request->filled('stock')) {
+
+    if ($request->stock === 'available') {
+
+        $query->whereHas('variants', function ($q) {
+            $q->where('stock', '>', 0);
+        });
 
     }
+
+    if ($request->stock === 'out') {
+
+        $query->whereDoesntHave('variants', function ($q) {
+            $q->where('stock', '>', 0);
+        });
+
+    }
+}
+
+    /*
+    |--------------------------------------------------------------------------
+    | Sort
+    |--------------------------------------------------------------------------
+    */
+
+    switch ($request->sort) {
+
+        case 'oldest':
+            $query->oldest();
+            break;
+
+        case 'name':
+            $query->orderBy('name');
+            break;
+
+        default:
+            $query->latest();
+            break;
+    }
+
+    $products = $query
+        ->paginate(15)
+        ->withQueryString();
+
+    return view(
+        'admin.products.index',
+        compact('products')
+    );
+}
 
     public function edit(Product $product)
         {
@@ -102,7 +181,10 @@ class ProductController extends Controller
             DB::transaction(function () use ($request, $product, $validated) {
 
                 // 1. Update product
-                $validated['slug'] = Str::slug($validated['name']);
+               $validated['slug'] = Product::generateUniqueSlug(
+                    $validated['name'],
+                    $product->id
+                );
 
                 $product->update($validated);
 

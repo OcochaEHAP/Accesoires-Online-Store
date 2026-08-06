@@ -331,21 +331,15 @@
 
 <div class="card-footer bg-white border-0">
 
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center">
+    @if ($orders->hasPages())
 
-        <small class="text-muted mb-3 mb-md-0 hidden">
-            Affichage de
-            <strong>{{ $orders->firstItem() }}</strong>
-            à
-            <strong>{{ $orders->lastItem() }}</strong>
-            sur
-            <strong>{{ $orders->total() }}</strong>
-            commandes
-        </small>
+            <nav class="mt-5 d-flex justify-content-center">
 
-        {{ $orders->links('pagination::bootstrap-5') }}
+                {{ $orders->onEachSide(1)->links('vendor.pagination.store') }}
 
-    </div>
+            </nav>
+
+        @endif
 
 </div>
             </div>

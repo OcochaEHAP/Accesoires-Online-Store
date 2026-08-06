@@ -63,6 +63,7 @@
                         </label>
 
                         <input
+                        required
                             type="text"
                             name="sku"
                             class="form-control"
@@ -70,12 +71,8 @@
 
                     </div>
 
-                    {{-- <div class="col-md-6 mb-3 form-chek form-switch" style="padding-left: 1.5rem !important" data-variants-toggle>
-                        <div class="form-check form-switch">
-                        <input data-variants-section class="form-check-input" type="checkbox" id="flexSwitchCheckDefault">
-                        <label class="form-check-label" for="flexSwitchCheckDefault">Variants</label>
-                        </div>
-                    </div> --}}
+
+               
 
 
 

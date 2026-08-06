@@ -7,17 +7,25 @@ use Illuminate\Http\Request;
 
 class StoreProductController extends Controller
 {
-    public function index()
-    {
-        $products = Product::with([
-            'images',
-            'variants'
-        ])
-        ->latest('created_at')
-        ->get();
+    public function index(Request $request)
+{
+    $query = Product::query();
 
-        return view('products.index', compact('products'));
+    if ($request->filled('search')) {
+
+        $query->where('name', 'like', '%' . $request->search . '%');
     }
+
+    $products = $query
+        ->latest()
+        ->paginate(12)
+        ->withQueryString();
+
+    return view(
+        'products.index',
+        compact('products')
+    );
+}
 
     public function show($slug)
         {

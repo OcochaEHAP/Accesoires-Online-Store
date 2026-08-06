@@ -72,7 +72,7 @@
 
             <li class="nav-item">
 
-                <a href="#" class="nav-link">
+                <a href="/admin/dashboard" class="nav-link">
 
                     <i class="bi bi-grid"></i>
 
@@ -84,7 +84,7 @@
 
             <li class="nav-item">
 
-                <a href="#" class="nav-link">
+                <a href="/admin/products" class="nav-link">
 
                     <i class="bi bi-box-seam"></i>
 
@@ -96,7 +96,7 @@
 
             <li class="nav-item">
 
-                <a href="#" class="nav-link">
+                <a href="/admin/orders" class="nav-link">
 
                     <i class="bi bi-bag"></i>
 
@@ -108,7 +108,7 @@
 
             <li class="nav-item">
 
-                <a href="#" class="nav-link">
+                <a href="/admin/users" class="nav-link">
 
                     <i class="bi bi-gear"></i>
 

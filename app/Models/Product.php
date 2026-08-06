@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 class Product extends Model
 {
@@ -49,7 +50,30 @@ class Product extends Model
         return $this->hasMany(ProductVariant::class);
     }
 
+   public static function generateUniqueSlug(
+        string $name,
+        ?int $ignoreId = null
+    ): string {
 
+        $slug = Str::slug($name);
+
+        $originalSlug = $slug;
+
+        $count = 2;
+
+        while (
+            static::where('slug', $slug)
+                ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
+                ->exists()
+        ) {
+
+            $slug = $originalSlug . '-' . $count;
+
+            $count++;
+        }
+
+        return $slug;
+    }
 
 
 

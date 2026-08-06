@@ -51,12 +51,7 @@
                     </div>
 
                     <!-- SKU -->
-{{--
 
-                    <input data-slug-input
-                    type="text"
-                    name="slug"
-                    hidden> --}}
 
 
                     <div class="col-md-6 mb-3">
@@ -68,6 +63,7 @@
                         </label>
 
                         <input
+                        required
                             type="text"
                             name="sku"
                             class="form-control"
@@ -75,12 +71,6 @@
 
                     </div>
 
-                    {{-- <div class="col-md-6 mb-3 form-chek form-switch" style="padding-left: 1.5rem !important" data-variants-toggle>
-                        <div class="form-check form-switch">
-                        <input data-variants-section class="form-check-input" type="checkbox" id="flexSwitchCheckDefault">
-                        <label class="form-check-label" for="flexSwitchCheckDefault">Variants</label>
-                        </div>
-                    </div> --}}
 
                     <div class="col-md-3 mb-3">
 
@@ -244,6 +234,7 @@
                 </label>
 
                 <input
+                required
                     type="text"
                     name="variants[__INDEX__][name]"
                     class="form-control"
@@ -260,6 +251,7 @@
                     <span class="input-group-text">$</span>
 
                     <input
+                    required
                         type="number"
                         step="0.01"
                         name="variants[__INDEX__][cost_price]"
@@ -278,6 +270,7 @@
                     <span class="input-group-text">$</span>
 
                     <input
+                    required
                         type="number"
                         step="0.01"
                         name="variants[__INDEX__][sell_price]"
@@ -293,29 +286,13 @@
                 </label>
 
                 <input
+                required
                     type="number"
                     name="variants[__INDEX__][stock]"
                     class="form-control"
                     placeholder="0">
             </div>
 
-            <!-- Available -->
-            <div class="col-12">
-
-                <div class="form-check form-switch">
-
-                    <input
-                        class="form-check-input"
-                        type="checkbox"
-                        name="variants[__INDEX__][available]"
-                        value="1"
-                        checked>
-
-                    <label class="form-check-label">
-                        Available
-                    </label>
-
-                </div>
 
             </div>
 
@@ -375,50 +352,6 @@
 
             <div id="previewContainer" class="row g-3"></div>
 
-                    <!-- Featured -->
-
-                    {{-- <div class="col-md-3 mb-3">
-
-                        <div class="form-check form-switch">
-
-                            <input
-                                class="form-check-input"
-                                type="checkbox"
-                                name="is_featured"
-                                value="1">
-
-                            <label class="form-check-label">
-
-                                Featured
-
-                            </label>
-
-                        </div>
-
-                    </div> --}}
-
-                    <!-- Active -->
-
-                    {{-- <div class="col-md-3 mb-3">
-
-                        <div class="form-check form-switch">
-
-                            <input
-                                class="form-check-input"
-                                type="checkbox"
-                                name="is_active"
-                                value="1"
-                                checked>
-
-                            <label class="form-check-label">
-
-                                Active
-
-                            </label>
-
-                        </div>
-
-                    </div> --}}
 
                 </div>
 

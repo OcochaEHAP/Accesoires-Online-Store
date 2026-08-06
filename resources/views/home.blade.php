@@ -36,8 +36,55 @@
     </a>
 
 </div>
+
 </div>
 <div class="container">
+{{-- <section class="py-5">
+
+    <div class="container">
+
+        <div class="d-flex justify-content-between align-items-center mb-5">
+
+            <div>
+
+                <h2 class="fw-bold">
+                    Nouveautés
+                </h2>
+
+                <p class="text-muted mb-0">
+                    Découvrez les derniers produits ajoutés à notre boutique.
+                </p>
+
+            </div>
+
+            <a
+                href="{{ route('products.index') }}"
+                class="btn btn-outline-primary"
+            >
+                Voir tout
+            </a>
+
+        </div>
+
+        <div class="row g-4">
+
+            @foreach($latestProducts as $product)
+
+                @include('products.card', [
+                    'product' => $product
+                ])
+
+
+            @endforeach
+
+        </div>
+
+    </div>
+
+</section> --}}
+
+
+
     <section class="py-5">
 
     <div class="container py-5">
