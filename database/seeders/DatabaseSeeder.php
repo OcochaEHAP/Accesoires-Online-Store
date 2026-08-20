@@ -30,7 +30,7 @@ User::updateOrCreate(
     [
         'name' => 'Administrator',
 
-        'password' => Hash::make('password123'),
+        'password' => Hash::make('Erabusgear@Site'),
     ]
 
 );

@@ -162,9 +162,9 @@
                                     {{ $product->name }}
                                 </div>
 
-                                <small class="text-muted">
+                                {{-- <small class="text-muted">
                                     {{ $product->description }}
-                                </small>
+                                </small> --}}
 
                             </td>
 

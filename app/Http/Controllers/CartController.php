@@ -77,6 +77,18 @@ class CartController extends Controller
 
     $cart->load('items');
 
+        if ($request->redirect === 'cart') {
+    return redirect()->route('cart.index');
+}
+
+// return back();
+
+
+
+
+
+
+
     return response()->json([
         'success' => true,
         'message' => 'Produit ajouté au panier.',

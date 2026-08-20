@@ -197,6 +197,44 @@
 
             </div>
 
+            {{-- ========================= --}}
+            {{-- ACHETER MAINTENET --}}
+            {{-- ========================= --}}
+
+            <form
+                    action="{{ route('cart.add') }}"
+                    method="POST"
+                    id="BuyNowForm"
+                >
+                    @csrf
+                    <input type="hidden" name="redirect" value="cart">
+                    <input
+                        type="hidden"
+                        name="variant_id"
+                        id="selectedVariant"
+                        value="{{ $firstVariant?->id }}"
+                    >
+
+                    <input
+                        type="hidden"
+                        name="quantity"
+                        value="1"
+                    >
+
+                    <button
+                        type="submit"
+                        id="addToCartButton"
+                        class="btn btn-primary btn-lg px-4"
+                        @disabled(($firstVariant?->stock ?? 0) <= 0)
+                    >
+                        <i class="bi bi-cart-plus me-2"></i>
+                        Acheter maintenant
+                    </button>
+
+            </form>
+
+
+
 
             {{-- ========================= --}}
             {{-- ADD TO CART --}}
@@ -208,6 +246,7 @@
                     id="addToCartForm"
                 >
                     @csrf
+                    <input type="hidden" name="redirect" value="stay">
 
                     <input
                         type="hidden"
@@ -234,6 +273,18 @@
 
             </form>
 
+            <div class="mt-4">
+                 <a
+                    href="/panier"
+                    class="btn btn-erebus-outline"
+                >
+
+                    <i class="bi bi-cart3"></i>
+
+                    Panier
+
+                </a>
+            </div>
         </div>
 
     </div>
@@ -316,7 +367,7 @@
 
 
 
-    
+
 
 document.getElementById('addToCartForm').addEventListener('submit', async function (event) {
 

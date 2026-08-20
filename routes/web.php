@@ -115,7 +115,7 @@ Route::prefix('admin')
 
 
 
-    Route::get('/dashboard', [DashboardController::class, 'index']);
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
 // USERES
 
