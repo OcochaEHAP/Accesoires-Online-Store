@@ -17,18 +17,15 @@ class Product extends Model
         'name',
         'slug',
         'description',
-        // 'image',
-
-        'sku',
-        // 'featured',
-        'has_variants',
+        'has_options',
+        'cost_price',
+        'sell_price',
     ];
 
     protected $casts = [
-        'price' => 'decimal:2',
+        'has_options' => 'boolean',
+        'cost_price' => 'decimal:2',
         'sell_price' => 'decimal:2',
-        'featured' => 'boolean',
-        'available' => 'boolean',
     ];
 
     public function category(): BelongsTo
@@ -46,79 +43,30 @@ class Product extends Model
         return $this->hasMany(OrderItem::class);
     }
 
-    public function variants(): HasMany {
-        return $this->hasMany(ProductVariant::class);
+    public function options(): HasMany
+    {
+        return $this->hasMany(ProductOption::class)->orderBy('position');
     }
 
-   public static function generateUniqueSlug(
-        string $name,
-        ?int $ignoreId = null
-    ): string {
-
+    public static function generateUniqueSlug(string $name, ?int $ignoreId = null): string
+    {
         $slug = Str::slug($name);
-
         $originalSlug = $slug;
-
-        $count = 2;
+        $counter = 1;
 
         while (
             static::where('slug', $slug)
-                ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
-                ->exists()
+            ->when($ignoreId, fn($query) => $query->where('id', '!=', $ignoreId))
+            ->exists()
         ) {
-
-            $slug = $originalSlug . '-' . $count;
-
-            $count++;
+            $slug = $originalSlug . '-' . $counter++;
         }
 
         return $slug;
     }
 
-
-
-    /**
-     * The price to actually charge: sale price if set and lower, else regular price.
-     */
-    public function getFinalPriceAttribute(): float
-    {
-        if ($this->sell_price && $this->sell_price < $this->price) {
-            return (float) $this->sell_price;
-        }
-
-        return (float) $this->price;
-    }
-
-    public function getIsOnSaleAttribute(): bool
-    {
-        return $this->sell_price !== null && $this->sell_price < $this->price;
-    }
-
     public function getImageUrlAttribute(): ?string
     {
-        return $this->image
-            ? asset('storage/products/' . $this->image)
-            : null;
-    }
-
-    public function getInStockAttribute(): bool
-    {
-        return $this->stock > 0;
-    }
-
-    // Scopes
-    public function scopeAvailable($query)
-    {
-        return $query->where('available', true);
-    }
-
-    public function scopeFeatured($query)
-    {
-        return $query->where('featured', true);
-    }
-
-    public function scopeInStock($query)
-    {
-        return $query->where('stock', '>', 0);
+        return $this->images->first()?->url;
     }
 }

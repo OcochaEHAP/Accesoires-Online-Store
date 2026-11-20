@@ -14,11 +14,15 @@ return new class extends Migration
             $table->string('name');
             $table->string('slug')->unique();
             $table->string('description')->nullable();
+            $table->decimal('cost_price', 10, 2);
+            $table->decimal('sell_price', 10, 2)->nullable();
             // $table->string('image')->nullable(); // cover image filename only, not full URL
             // $table->boolean('featured')->default(false);
-            $table->boolean('has_variants')->default(false);
+            $table->boolean('has_options')->default(false);
             $table->timestamps();
             $table->string('sku')->unique()->nullable();
+            $table->boolean('available')->default(true);
+
 
             // $table->index(['available', 'featured']);
         });

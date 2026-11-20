@@ -53,110 +53,109 @@
                     <!-- SKU -->
 
 
+<div class="col-12 mb-3">
+    <div class="form-check form-switch">
+        <input
+            class="form-check-input"
+            type="checkbox"
+            name="has_variants"
+            value="1"
+            id="hasVariants"
+            data-variants-toggle
+            {{ old('has_variants') ? 'checked' : '' }}
+        >
 
-                    <div class="col-md-6 mb-3">
+        <label class="form-check-label" for="hasVariants">
+            This product has variants
+        </label>
+    </div>
+</div>
 
-                        <label class="form-label">
+{{-- Simple product fields --}}
+<div class="row" data-simple-fields>
+    <div class="col-md-4 mb-3">
+        <label class="form-label">Cost Price</label>
+        <input
+            type="number"
+            step="0.01"
+            min="0"
+            name="cost_price"
+            class="form-control"
+            value="{{ old('cost_price') }}"
+        >
+    </div>
 
-                            SKU
+    <div class="col-md-4 mb-3">
+        <label class="form-label">Selling Price</label>
+        <input
+            type="number"
+            step="0.01"
+            min="0"
+            name="sell_price"
+            class="form-control"
+            value="{{ old('sell_price') }}"
+        >
+    </div>
 
-                        </label>
+    <div class="col-md-4 mb-3">
+        <label class="form-label">Stock</label>
+        <input
+            type="number"
+            min="0"
+            name="stock"
+            class="form-control"
+            value="{{ old('stock', 0) }}"
+        >
+    </div>
+</div>
 
-                        <input
-                        required
-                            type="text"
-                            name="sku"
-                            class="form-control"
-                            value="{{ old('sku') }}">
+{{-- Configurable product fields --}}
+<div data-variants-section hidden>
 
-                    </div>
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <div>
+                <h5 class="mb-0">Product Options</h5>
+                <small class="text-muted">
+                    Define options such as Color, Size, Storage, etc.
+                </small>
+            </div>
 
+            <button type="button" class="btn btn-outline-primary btn-sm" data-add-option>
+                <i class="bi bi-plus-lg me-1"></i>
+                Add Option
+            </button>
+        </div>
 
-                    <div class="col-md-3 mb-3">
+        <div class="card-body">
+            <div data-options-container></div>
+        </div>
+    </div>
 
-                        <div class="form-check form-switch">
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <div>
+                <h5 class="mb-0">Variants</h5>
+                <small class="text-muted">
+                    Create the combinations you actually want to sell.
+                </small>
+            </div>
 
-                            <input
-                                class="form-check-input"
-                                type="checkbox"
-                                name="has_variants"
-                                value="1"
-                                data-variants-toggle
-                            >
+            <button type="button" class="btn btn-primary btn-sm" data-add-variant>
+                <i class="bi bi-plus-lg me-1"></i>
+                Add Variant
+            </button>
+        </div>
 
-                            <label class="form-check-label">
-
-                                Variants
-
-                            </label>
-
-                        </div>
-
-                    </div>
-
-
-                        <div data-simple-fields>
-                            <!-- Cost Price -->
-                            <div  class="col-md-6 mb-3">
-
-                                <label class="form-label">
-
-                                    Cost Price
-
-                                </label>
-
-                                <input
-                                    type="number"
-                                    step="0.01"
-                                    name="cost_price"
-                                    class="form-control"
-                                    value="{{ old('cost_price') }}"
-                                    required>
-
-                            </div>
-
-                            <!-- Sell Price -->
-
-                            <div  class="col-md-6 mb-3">
-
-                                <label class="form-label">
-
-                                    Sell Price
-
-                                </label>
-
-                                <input
-                                    type="number"
-                                    step="0.01"
-                                    name="sell_price"
-                                    class="form-control"
-                                    value="{{ old('sell_price') }}"
-                                    required>
-
-                            </div>
-
-                            <!-- Stock -->
-
-                            <div  class="col-md-6 mb-3">
-
-                                <label class="form-label">
-
-                                    Stock
-
-                                </label>
-
-                                <input
-                                    type="number"
-                                    name="stock"
-                                    class="form-control"
-                                    value="{{ old('stock',0) }}"
-                                    required>
-
-                            </div>
-
-                            <!-- Description -->
-
-                        </div>
+        <div class="card-body">
+            <div data-variants-container>
+                <p class="text-muted mb-0" data-no-variants-message>
+                    Define your options first, then add variants.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
 
                             <div class="col-12 mb-3">
 
@@ -173,136 +172,112 @@
 
                             </div>
 
-                        <div data-variants-section hidden>
 
-    <div class="card border-0 shadow-sm">
-
-        <div class="card-header bg-white d-flex justify-content-between align-items-center">
-
-            <h5 class="mb-0">
-                Product Variants
-            </h5>
-
-            <button
-                type="button"
-                class="btn btn-primary btn-sm"
-                data-add-variant>
-
-                <i class="bi bi-plus-lg me-1"></i>
-                Add Variant
-
-            </button>
-
-        </div>
-
-        <div class="card-body">
-
-            <div data-variants-container></div>
-
-        </div>
 
     </div>
 
 </div>
-                        {{-- variant row template --}}
-
-                    <template data-variant-row-template>
-
-<div class="card shadow-sm mb-3 border-0" data-variant-row>
-    <div class="card-body">
-
+            {{-- Option template --}}
+<template data-option-template>
+    <div class="border rounded p-3 mb-3" data-option-row>
         <div class="d-flex justify-content-between align-items-center mb-3">
-            <h6 class="mb-0">
-                <i class="bi bi-box-seam me-2"></i>
-                Variant
-            </h6>
+            <strong>Option</strong>
 
-            <button
-                type="button"
-                class="btn btn-sm btn-outline-danger"
-                data-remove-variant>
+            <button type="button" class="btn btn-sm btn-outline-danger" data-remove-option>
                 <i class="bi bi-trash"></i>
             </button>
         </div>
 
-        <div class="row g-3">
-
-            <!-- Variant Name -->
-            <div class="col-md-6">
-                <label class="form-label">
-                    Variant Name
-                </label>
-
-                <input
+        <div class="mb-3">
+            <label class="form-label">Option Name</label>
+            <input
+                type="text"
+                class="form-control"
+                data-option-name
+                placeholder="e.g. Color"
                 required
-                    type="text"
-                    name="variants[__INDEX__][name]"
-                    class="form-control"
-                    placeholder="e.g. Black / 256GB">
-            </div>
-
-            <!-- Cost Price -->
-            <div class="col-md-2">
-                <label class="form-label">
-                    Cost
-                </label>
-
-                <div class="input-group">
-                    <span class="input-group-text">$</span>
-
-                    <input
-                    required
-                        type="number"
-                        step="0.01"
-                        name="variants[__INDEX__][cost_price]"
-                        class="form-control"
-                        placeholder="0.00">
-                </div>
-            </div>
-
-            <!-- Sale Price -->
-            <div class="col-md-2">
-                <label class="form-label">
-                    Sale
-                </label>
-
-                <div class="input-group">
-                    <span class="input-group-text">$</span>
-
-                    <input
-                    required
-                        type="number"
-                        step="0.01"
-                        name="variants[__INDEX__][sell_price]"
-                        class="form-control"
-                        placeholder="0.00">
-                </div>
-            </div>
-
-            <!-- Stock -->
-            <div class="col-md-2">
-                <label class="form-label">
-                    Stock
-                </label>
-
-                <input
-                required
-                    type="number"
-                    name="variants[__INDEX__][stock]"
-                    class="form-control"
-                    placeholder="0">
-            </div>
-
-
-            </div>
-
+            >
         </div>
 
-    </div>
-</div>
+        <label class="form-label">Values</label>
 
+        <div data-option-values></div>
+
+        <button type="button" class="btn btn-sm btn-outline-secondary mt-2" data-add-value>
+            <i class="bi bi-plus-lg me-1"></i>
+            Add Value
+        </button>
+    </div>
 </template>
 
+{{-- Option value template --}}
+<template data-option-value-template>
+    <div class="input-group mb-2" data-option-value-row>
+        <input
+            type="text"
+            class="form-control"
+            data-option-value
+            placeholder="e.g. Black"
+            required
+        >
+
+        <button type="button" class="btn btn-outline-danger" data-remove-value>
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+</template>
+
+{{-- Variant template --}}
+<template data-variant-template>
+    <div class="border rounded p-3 mb-3" data-variant-row>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <strong data-variant-title>Variant</strong>
+
+            <button type="button" class="btn btn-sm btn-outline-danger" data-remove-variant>
+                <i class="bi bi-trash"></i>
+            </button>
+        </div>
+
+        <div class="row g-3 mb-3" data-variant-selections></div>
+
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Cost Price</label>
+                <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    class="form-control"
+                    data-variant-cost
+                    required
+                >
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Selling Price</label>
+                <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    class="form-control"
+                    data-variant-sell
+                >
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Stock</label>
+                <input
+                    type="number"
+                    min="0"
+                    class="form-control"
+                    data-variant-stock
+                    value="0"
+                    required
+                >
+            </div>
+        </div>
+    </div>
+</template>
 
 
                     {{-- Images  --}}
@@ -394,169 +369,278 @@
 <script>
 
 document.addEventListener('DOMContentLoaded', () => {
-//   initSlugGeneration();
-  initVariantsToggle();
-  initVariantRows();
-//   initCoverImagePreview();
-//   initGalleryPreview();
+    initProductTypeToggle();
+    initProductOptions();
+    initProductVariants();
 });
 
-/* ------------------------------------------------------------------ */
-/* 1. Auto-slug generation                                             */
-/* ------------------------------------------------------------------ */
-// function initSlugGeneration() {
-//   const nameInput = document.querySelector('[data-name-input]');
-//   const slugInput = document.querySelector('[data-slug-input]');
+let optionCounter = 0;
+let valueCounter = 0;
+let variantCounter = 0;
 
-//   if (!nameInput || !slugInput) return;
+const optionsContainer = document.querySelector('[data-options-container]');
+const variantsContainer = document.querySelector('[data-variants-container]');
 
-//   // Only auto-fill the slug while the user hasn't manually typed in it.
-//   let slugManuallyEdited = false;
+function initProductTypeToggle() {
+    const toggle = document.querySelector('[data-variants-toggle]');
+    const simpleFields = document.querySelector('[data-simple-fields]');
+    const variantsSection = document.querySelector('[data-variants-section]');
 
-//   slugInput.addEventListener('input', () => {
-//     slugManuallyEdited = true;
-//   });
+    if (!toggle || !simpleFields || !variantsSection) return;
 
-//   nameInput.addEventListener('input', () => {
-//     if (slugManuallyEdited) return;
-//     slugInput.value = slugify(nameInput.value);
-//   });
-// }
+    function applyState() {
+        const enabled = toggle.checked;
 
-// function slugify(text) {
-//   return text
-//     .toString()
-//     .trim()
-//     .toLowerCase()
-//     .normalize('NFD').replace(/[\u0300-\u036f]/g, '') // strip accents
-//     .replace(/[^a-z0-9\s-]/g, '')
-//     .replace(/\s+/g, '-')
-//     .replace(/-+/g, '-')
-//     .replace(/^-|-$/g, '');
-// }
+        simpleFields.hidden = enabled;
+        variantsSection.hidden = !enabled;
 
+        simpleFields.querySelectorAll('input').forEach(input => {
+            input.disabled = enabled;
+        });
 
-/* ------------------------------------------------------------------ */
-/* 2. "Has variants" toggle                                            */
-/* ------------------------------------------------------------------ */
-function initVariantsToggle() {
-  const toggle = document.querySelector('[data-variants-toggle]');
-  const simpleFields = document.querySelector('[data-simple-fields]');
-  const variantsSection = document.querySelector('[data-variants-section]');
+        variantsSection.querySelectorAll('input, select').forEach(input => {
+            input.disabled = !enabled;
+        });
 
-  if (!toggle || !simpleFields || !variantsSection) return;
-
-  const applyState = (hasVariants) => {
-    simpleFields.hidden = hasVariants;
-    variantsSection.hidden = !hasVariants;
-
-    // Disable (not just hide) fields in the inactive section so they
-    // never get submitted with the form.
-    toggleFieldset(simpleFields, !hasVariants);
-    toggleFieldset(variantsSection, hasVariants);
-
-    // Always keep at least one variant row present once variants mode is on.
-    if (hasVariants && getVariantRows().length === 0) {
-      addVariantRow();
-    }
-  };
-
-  toggle.addEventListener('change', () => applyState(toggle.checked));
-
-  // Set initial state on page load (handles old input on validation errors).
-  applyState(toggle.checked);
-}
-
-function toggleFieldset(container, enabled) {
-  container.querySelectorAll('input, select, textarea').forEach((el) => {
-    el.disabled = !enabled;
-  });
-}
-
-/* ------------------------------------------------------------------ */
-/* 3. Variant rows: add / remove                                       */
-/* ------------------------------------------------------------------ */
-let variantRowCounter = 0;
-
-function initVariantRows() {
-  const addBtn = document.querySelector('[data-add-variant]');
-  const container = document.querySelector('[data-variants-container]');
-
-  if (!addBtn || !container) return;
-
-  // Seed the counter above any rows already rendered server-side
-  // (e.g. re-showing the form after a validation error with old input).
-  variantRowCounter = getVariantRows().length;
-
-  addBtn.addEventListener('click', () => addVariantRow());
-
-  // Event delegation so remove buttons work on rows added later too.
-  container.addEventListener('click', (e) => {
-    const removeBtn = e.target.closest('[data-remove-variant]');
-    if (!removeBtn) return;
-
-    const rows = getVariantRows();
-    if (rows.length <= 1) {
-      // Keep at least one row while variants mode is active.
-      alert('You need at least one variant. Turn off "Has variants" if you want a single product without options.');
-      return;
+        if (enabled && optionsContainer.children.length === 0) {
+            addOption();
+        }
     }
 
-    removeBtn.closest('[data-variant-row]').remove();
-  });
+    toggle.addEventListener('change', applyState);
+    applyState();
 }
 
-function addVariantRow() {
-  const template = document.querySelector('[data-variant-row-template]');
-  const container = document.querySelector('[data-variants-container]');
-  if (!template || !container) return;
+function initProductOptions() {
+    const addButton = document.querySelector('[data-add-option]');
 
-  const index = variantRowCounter++;
-  const html = template.innerHTML.replaceAll('__INDEX__', index);
+    addButton?.addEventListener('click', addOption);
 
-  const wrapper = document.createElement('div');
-  wrapper.innerHTML = html.trim();
-  const row = wrapper.firstElementChild;
-  row.setAttribute('data-variant-row', '');
+    optionsContainer.addEventListener('click', event => {
+        if (event.target.closest('[data-remove-option]')) {
+            event.target.closest('[data-option-row]').remove();
+            refreshAllVariantSelections();
+        }
 
-  container.appendChild(row);
-  wireVariantRowValidation(row);
+        if (event.target.closest('[data-add-value]')) {
+            const optionRow = event.target.closest('[data-option-row]');
+            addOptionValue(optionRow);
+        }
+
+        if (event.target.closest('[data-remove-value]')) {
+            const valueRow = event.target.closest('[data-option-value-row]');
+            valueRow.remove();
+            refreshAllVariantSelections();
+        }
+    });
+
+    optionsContainer.addEventListener('input', event => {
+        if (
+            event.target.matches('[data-option-name]') ||
+            event.target.matches('[data-option-value]')
+        ) {
+            refreshAllVariantSelections();
+        }
+    });
 }
 
-function getVariantRows() {
-  return Array.from(document.querySelectorAll('[data-variant-row]'));
+function addOption() {
+    const template = document.querySelector('[data-option-template]');
+    const fragment = template.content.cloneNode(true);
+
+    const optionRow = fragment.querySelector('[data-option-row]');
+    const optionIndex = optionCounter++;
+
+    optionRow.dataset.optionIndex = optionIndex;
+
+    const nameInput = optionRow.querySelector('[data-option-name]');
+    nameInput.name = `options[${optionIndex}][name]`;
+
+    optionsContainer.appendChild(optionRow);
+
+    addOptionValue(optionRow);
+    refreshAllVariantSelections();
 }
 
+function addOptionValue(optionRow) {
+    const template = document.querySelector('[data-option-value-template]');
+    const fragment = template.content.cloneNode(true);
 
-/* ------------------------------------------------------------------ */
-/* Sale price validation per row (sale price must be < price)         */
-/* ------------------------------------------------------------------ */
-function wireVariantRowValidation(row) {
-  const price = row.querySelector('[data-variant-price]');
-  const salePrice = row.querySelector('[data-variant-sale-price]');
-  if (!price || !salePrice) return;
+    const valueRow = fragment.querySelector('[data-option-value-row]');
+    const optionIndex = optionRow.dataset.optionIndex;
+    const valueIndex = optionRow.querySelectorAll('[data-option-value-row]').length;
+    const valueKey = `value_${valueCounter++}`;
 
-  const validate = () => {
-    const priceVal = parseFloat(price.value);
-    const saleVal = parseFloat(salePrice.value);
+    const valueInput = valueRow.querySelector('[data-option-value]');
 
-    if (!isNaN(saleVal) && !isNaN(priceVal) && saleVal >= priceVal) {
-      salePrice.setCustomValidity('Sale price must be lower than the regular price.');
-    } else {
-      salePrice.setCustomValidity('');
+    valueInput.name =
+        `options[${optionIndex}][values][${valueIndex}][value]`;
+
+    valueInput.dataset.valueKey = valueKey;
+
+    const hiddenKey = document.createElement('input');
+    hiddenKey.type = 'hidden';
+    hiddenKey.name =
+        `options[${optionIndex}][values][${valueIndex}][key]`;
+    hiddenKey.value = valueKey;
+
+    valueRow.appendChild(hiddenKey);
+
+    optionRow.querySelector('[data-option-values]').appendChild(valueRow);
+
+    refreshAllVariantSelections();
+}
+
+function initProductVariants() {
+    const addButton = document.querySelector('[data-add-variant]');
+
+    addButton?.addEventListener('click', addVariant);
+
+    variantsContainer.addEventListener('click', event => {
+        if (event.target.closest('[data-remove-variant]')) {
+            event.target.closest('[data-variant-row]').remove();
+            updateVariantMessage();
+        }
+    });
+
+    variantsContainer.addEventListener('change', event => {
+        if (event.target.matches('[data-option-select]')) {
+            updateVariantTitle(event.target.closest('[data-variant-row]'));
+        }
+    });
+}
+
+function addVariant() {
+    const optionRows = [...optionsContainer.querySelectorAll('[data-option-row]')];
+
+    if (optionRows.length === 0) {
+        alert('Add at least one product option first.');
+        return;
     }
-    salePrice.reportValidity();
-  };
 
-  price.addEventListener('input', validate);
-  salePrice.addEventListener('input', validate);
+    const hasEmptyOption = optionRows.some(option =>
+        option.querySelectorAll('[data-option-value-row]').length === 0
+    );
+
+    if (hasEmptyOption) {
+        alert('Add at least one value to every product option.');
+        return;
+    }
+
+    const template = document.querySelector('[data-variant-template]');
+    const fragment = template.content.cloneNode(true);
+
+    const variantRow = fragment.querySelector('[data-variant-row]');
+    const variantIndex = variantCounter++;
+
+    variantRow.dataset.variantIndex = variantIndex;
+
+    variantRow.querySelector('[data-variant-cost]').name =
+        `variants[${variantIndex}][cost_price]`;
+
+    variantRow.querySelector('[data-variant-sell]').name =
+        `variants[${variantIndex}][sell_price]`;
+
+    variantRow.querySelector('[data-variant-stock]').name =
+        `variants[${variantIndex}][stock]`;
+
+    variantsContainer.appendChild(variantRow);
+
+    renderVariantSelections(variantRow);
+    updateVariantMessage();
 }
 
-// Wire validation for any rows already in the DOM on page load
-// (e.g. old input re-rendered after a failed validation submit).
-getVariantRows().forEach(wireVariantRowValidation);
+function refreshAllVariantSelections() {
+    variantsContainer.querySelectorAll('[data-variant-row]').forEach(row => {
+        renderVariantSelections(row);
+    });
+}
 
+function renderVariantSelections(variantRow) {
+    const selectionContainer = variantRow.querySelector('[data-variant-selections]');
+    const variantIndex = variantRow.dataset.variantIndex;
 
+    // Preserve existing selections where the same values still exist.
+    const previousSelections = {};
+
+    selectionContainer.querySelectorAll('[data-option-select]').forEach(select => {
+        previousSelections[select.dataset.optionIndex] = select.value;
+    });
+
+    selectionContainer.innerHTML = '';
+
+    const optionRows = [...optionsContainer.querySelectorAll('[data-option-row]')];
+
+    optionRows.forEach(optionRow => {
+        const optionIndex = optionRow.dataset.optionIndex;
+        const optionName = optionRow.querySelector('[data-option-name]').value.trim();
+
+        const values = [...optionRow.querySelectorAll('[data-option-value-row]')]
+            .map(row => row.querySelector('[data-option-value]'))
+            .filter(input => input.value.trim() !== '');
+
+        const column = document.createElement('div');
+        column.className = 'col-md-6';
+
+        const label = document.createElement('label');
+        label.className = 'form-label';
+        label.textContent = optionName || `Option ${Number(optionIndex) + 1}`;
+
+        const select = document.createElement('select');
+        select.className = 'form-select';
+        select.required = true;
+        select.dataset.optionSelect = '';
+        select.dataset.optionIndex = optionIndex;
+        select.name = `variants[${variantIndex}][option_values][]`;
+
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = `Select ${optionName || 'value'}`;
+        placeholder.disabled = true;
+        placeholder.selected = true;
+
+        select.appendChild(placeholder);
+
+        values.forEach(input => {
+            const option = document.createElement('option');
+            option.value = input.dataset.valueKey;
+            option.textContent = input.value.trim();
+
+            if (previousSelections[optionIndex] === option.value) {
+                option.selected = true;
+                placeholder.selected = false;
+            }
+
+            select.appendChild(option);
+        });
+
+        column.appendChild(label);
+        column.appendChild(select);
+        selectionContainer.appendChild(column);
+    });
+
+    updateVariantTitle(variantRow);
+}
+
+function updateVariantTitle(variantRow) {
+    const selectedValues = [...variantRow.querySelectorAll('[data-option-select]')]
+        .map(select => select.selectedOptions[0]?.textContent)
+        .filter(value => value && !value.startsWith('Select '));
+
+    const title = variantRow.querySelector('[data-variant-title]');
+
+    title.textContent = selectedValues.length
+        ? selectedValues.join(' / ')
+        : 'New Variant';
+}
+
+function updateVariantMessage() {
+    const message = document.querySelector('[data-no-variants-message]');
+
+    if (message) {
+        message.hidden = variantsContainer.querySelectorAll('[data-variant-row]').length > 0;
+    }
+}
 
 
 

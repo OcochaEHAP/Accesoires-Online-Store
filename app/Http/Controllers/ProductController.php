@@ -9,157 +9,181 @@ use  Illuminate\Validation\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 
 class ProductController extends Controller
 {
     //
-    public function store(Request $request) {
 
-                    // dd($request->all());
-                    $validated = request()->validate([
-                        'name' => 'required|string',
-                        'description' => 'required|string',
-                        'sku' => 'required|string',
-                        'has_variants' => 'sometimes|boolean'
-                    ]);
+    public function store(Request $request)
+    {
+        $hasOptions = $request->boolean('has_options');
 
-                $validated['slug'] = Product::generateUniqueSlug($validated['name']);
-                $product = Product::create($validated);
+        $rules = [
+            'name' => ['required', 'string', 'max:255'],
+            'sku' => ['nullable', 'string', 'max:255', 'unique:products,sku'],
+            'description' => ['nullable', 'string'],
 
-                if ($request->filled('variants')) {
+            'cost_price' => ['required', 'numeric', 'min:0'],
+            'sell_price' => ['nullable', 'numeric', 'min:0'],
 
-                foreach ($request->variants as $variant) {
+            'images' => ['nullable', 'array'],
+            'images.*' => ['image', 'max:5120'],
+        ];
 
-                    $product->variants()->create([
-                        'name'       => $variant['name'],
-                        'cost_price' => $variant['cost_price'],
-                        'sell_price' => $variant['sell_price'],
-                        'stock'      => $variant['stock'],
-                    ]);
-                }
+        if ($hasOptions) {
+            $rules['options'] = ['required', 'array', 'min:1'];
+            $rules['options.*.name'] = [
+                'required',
+                'string',
+                'max:255',
+                'distinct:ignore_case',
+            ];
+            $rules['options.*.values'] = ['required', 'array', 'min:1'];
+            $rules['options.*.values.*.value'] = [
+                'required',
+                'string',
+                'max:255',
+                'distinct:ignore_case',
+            ];
+        }
 
-                } else {
+        $validated = $request->validate($rules);
 
-                    $product->variants()->create([
+        DB::transaction(function () use ($validated, $hasOptions, &$product) {
 
-                        'name' => 'DEFAULT',
+            $product = Product::create([
+                'name' => $validated['name'],
+                'slug' => Product::generateUniqueSlug($validated['name']),
+                'sku' => $validated['sku'] ?? null,
+                'description' => $validated['description'] ?? null,
+                'has_options' => $hasOptions,
+                'cost_price' => $validated['cost_price'],
+                'sell_price' => $validated['sell_price'] ?? null,
+            ]);
 
-                        'cost_price' => $request->cost_price,
+            if (!$hasOptions) {
+                return;
+            }
 
-                        'sell_price' => $request->sell_price,
+            foreach ($validated['options'] as $optionPosition => $optionData) {
 
-                        'stock' => $request->stock,
-
-                    ]);
-
-                }
-
-
-            if ($request->hasFile('images')) {
-
-            foreach ($request->file('images') as $index => $image) {
-
-                $filename = $image->store('products', 'public');
-
-                $product->images()->create([
-                    'image' => basename($filename),
-                    'sort_order' => $index,
+                $option = $product->options()->create([
+                    'name' => trim($optionData['name']),
+                    'position' => $optionPosition,
                 ]);
+
+                foreach ($optionData['values'] as $valuePosition => $valueData) {
+                    $option->values()->create([
+                        'value' => trim($valueData['value']),
+                        'position' => $valuePosition,
+                    ]);
+                }
+            }
+        });
+
+        // Store product images
+        foreach ($request->file('images', []) as $image) {
+            $path = $image->store('products', 'public');
+
+            $product->images()->create([
+                'image' => basename($path),
+                'sort_order' => $product->images()->count(),
+            ]);
+        }
+
+        return redirect()
+            ->route('products.index')
+            ->with('success', 'Product created successfully.');
+    }
+
+
+
+
+
+
+
+
+
+        public function index(Request $request)
+        {
+            $query = Product::query();
+
+            /*
+            |--------------------------------------------------------------------------
+            | Search
+            |--------------------------------------------------------------------------
+            */
+
+            if ($request->filled('search')) {
+
+                $search = $request->search;
+
+                $query->where(function ($q) use ($search) {
+
+                    $q->where('name', 'like', "%{$search}%")
+                    // ->orWhere('sku', 'like', "%{$search}%")
+                    ->orWhere('slug', 'like', "%{$search}%");
+
+                });
+            }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Stock
+        |--------------------------------------------------------------------------
+        */
+
+        if ($request->filled('stock')) {
+
+            if ($request->stock === 'available') {
+
+                $query->whereHas('variants', function ($q) {
+                    $q->where('stock', '>', 0);
+                });
+
+            }
+
+            if ($request->stock === 'out') {
+
+                $query->whereDoesntHave('variants', function ($q) {
+                    $q->where('stock', '>', 0);
+                });
+
             }
         }
 
-        return redirect()->route('products.create');
+            /*
+            |--------------------------------------------------------------------------
+            | Sort
+            |--------------------------------------------------------------------------
+            */
 
+            switch ($request->sort) {
+
+                case 'oldest':
+                    $query->oldest();
+                    break;
+
+                case 'name':
+                    $query->orderBy('name');
+                    break;
+
+                default:
+                    $query->latest();
+                    break;
+            }
+
+            $products = $query
+                ->paginate(15)
+                ->withQueryString();
+
+            return view(
+                'admin.products.index',
+                compact('products')
+            );
         }
-
-
-
-
-
-
-
-
-
-
-public function index(Request $request)
-{
-    $query = Product::query();
-
-    /*
-    |--------------------------------------------------------------------------
-    | Search
-    |--------------------------------------------------------------------------
-    */
-
-    if ($request->filled('search')) {
-
-        $search = $request->search;
-
-        $query->where(function ($q) use ($search) {
-
-            $q->where('name', 'like', "%{$search}%")
-              ->orWhere('sku', 'like', "%{$search}%")
-              ->orWhere('slug', 'like', "%{$search}%");
-
-        });
-    }
-
-
-  /*
-|--------------------------------------------------------------------------
-| Stock
-|--------------------------------------------------------------------------
-*/
-
-if ($request->filled('stock')) {
-
-    if ($request->stock === 'available') {
-
-        $query->whereHas('variants', function ($q) {
-            $q->where('stock', '>', 0);
-        });
-
-    }
-
-    if ($request->stock === 'out') {
-
-        $query->whereDoesntHave('variants', function ($q) {
-            $q->where('stock', '>', 0);
-        });
-
-    }
-}
-
-    /*
-    |--------------------------------------------------------------------------
-    | Sort
-    |--------------------------------------------------------------------------
-    */
-
-    switch ($request->sort) {
-
-        case 'oldest':
-            $query->oldest();
-            break;
-
-        case 'name':
-            $query->orderBy('name');
-            break;
-
-        default:
-            $query->latest();
-            break;
-    }
-
-    $products = $query
-        ->paginate(15)
-        ->withQueryString();
-
-    return view(
-        'admin.products.index',
-        compact('products')
-    );
-}
 
     public function edit(Product $product)
         {
@@ -175,7 +199,7 @@ if ($request->filled('stock')) {
             $validated = $request->validate([
                 'name' => 'required|string',
                 'description' => 'required|string',
-                'sku' => 'required|string',
+                // 'sku' => 'required|string',
             ]);
 
             DB::transaction(function () use ($request, $product, $validated) {

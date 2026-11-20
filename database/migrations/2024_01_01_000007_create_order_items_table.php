@@ -15,13 +15,16 @@ return new class extends Migration
                 ->constrained()
                 ->cascadeOnDelete();
 
-            $table->foreignId('product_variant_id')
-                ->constrained('product_variants')
-                ->restrictOnDelete();
-
             // Snapshot data
+            $table->foreignId('product_id')
+                ->nullable()
+                ->constrained()
+                ->nullOnDelete();
+
             $table->string('product_name');
-            $table->string('variant_name')->nullable();
+
+            // Example: {"Color": "Black", "Size": "Large"}
+            $table->json('selected_options')->nullable();
 
             $table->unsignedInteger('quantity');
 
