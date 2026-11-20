@@ -25,12 +25,12 @@ class DatabaseSeeder extends Seeder
         // User::factory(10)->create();
 User::updateOrCreate(
 
-    ['email' => 'a@erebusgear.com'],
+    ['email' => 'o@o.com'],
 
     [
         'name' => 'Administrator',
 
-        'password' => Hash::make('Erabusgear@Site'),
+        'password' => Hash::make('123456789'),
     ]
 
 );
