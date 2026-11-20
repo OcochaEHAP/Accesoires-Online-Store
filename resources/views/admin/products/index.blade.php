@@ -300,7 +300,7 @@
                                 <td>
                                     @if($primaryImage)
                                         <img
-                                            src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url('app/public/products/' . $primaryImage->image) }}"
+                                            src="{{ asset('storage/app/public/products/'. $primaryImage->image) }}"
                                             alt="{{ $product->name }}"
                                             class="product-thumb"
                                         >

@@ -410,7 +410,7 @@
                         <div class="card-body">
                             @forelse($product->images as $image)
                                 <div class="d-flex align-items-center gap-3 mb-3">
-                                    <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url('products/' . $image->image) }}"
+                                    <img src="{{ asset('storage/app/public/products/'. $image->image) }}"
                                         alt="Product image"
                                         style="width:65px;height:65px;object-fit:cover;border-radius:9px;">
 
