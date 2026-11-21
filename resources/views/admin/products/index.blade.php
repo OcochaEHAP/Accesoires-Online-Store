@@ -371,7 +371,7 @@
                                     {{-- Image --}}
                                     <td>
                                         @if ($primaryImage)
-                                            <img src="{{ Storage::disk('public')->url('app/public/products/' . $primaryImage->image) }}"
+                                            <img src="{{ asset('storage/products/' . $product->images->first()->image) }}"
                                                 alt="{{ $product->name }}" class="product-thumb">
                                         @else
                                             <div class="product-thumb-placeholder">
