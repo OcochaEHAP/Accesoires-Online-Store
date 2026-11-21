@@ -3,10 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Cart;
-use App\Models\CartItem;
-use App\Models\ProductVariant;
+use App\Models\Product;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class CartController extends Controller
 {
@@ -19,152 +18,154 @@ class CartController extends Controller
         ]);
     }
 
-        public function index()
-        {
-            $cart = $this->getCart();
+    public function index()
+    {
+        $cart = $this->getCart();
 
-            $cart->load([
-                'items.variant.product.images'
-            ]);
+        $cart->load([
+            'items.product.images',
+        ]);
 
-            return view('cart.index', compact('cart'));
-        }
-
+        return view('cart.index', compact('cart'));
+    }
 
     public function add(Request $request)
-{
-    $request->validate([
-        'variant_id' => ['required', 'exists:product_variants,id'],
-        'quantity' => ['required', 'integer', 'min:1'],
-    ]);
+    {
+        // Validate basic product information first.
+        $request->validate([
+            'product_id' => ['required', 'exists:products,id'],
+            'quantity' => ['required', 'integer', 'min:1'],
+        ]);
 
-    $cart = $this->getCart();
+        $product = Product::with('options.values')
+            ->findOrFail($request->product_id);
 
-    $variant = ProductVariant::findOrFail($request->variant_id);
+        // Build validation rules for the product's options.
+        $rules = [];
 
-    if ($request->quantity > $variant->stock) {
-        return response()->json([
-            'message' => 'Stock insuffisant.'
-        ], 422);
-    }
+        if ($product->options->isNotEmpty()) {
+            $rules['options'] = [
+                'required',
+                'array',
+                'size:' . $product->options->count(),
+            ];
 
-    $item = $cart->items()
-        ->where('product_variant_id', $variant->id)
-        ->first();
-
-    if ($item) {
-
-        $newQuantity = $item->quantity + $request->quantity;
-
-        if ($newQuantity > $variant->stock) {
-            return response()->json([
-                'message' => 'Stock insuffisant.'
-            ], 422);
+            foreach ($product->options as $option) {
+                $rules["options.{$option->id}"] = [
+                    'required',
+                    'integer',
+                    Rule::exists('product_option_values', 'id')
+                        ->where('product_option_id', $option->id),
+                ];
+            }
+        } else {
+            $rules['options'] = ['prohibited'];
         }
 
-        $item->update([
-            'quantity' => $newQuantity,
-        ]);
+        $validated = $request->validate($rules);
 
-    } else {
+        // Snapshot selected option names and values.
+        $selectedOptions = [];
 
-        $item = $cart->items()->create([
-            'product_variant_id' => $variant->id,
-            'quantity' => $request->quantity,
-            'price' => $variant->sell_price,
-        ]);
-    }
+        foreach ($product->options as $option) {
+            $selectedValueId = $validated['options'][$option->id];
 
-    $cart->load('items');
+            $selectedValue = $option->values
+                ->firstWhere('id', $selectedValueId);
 
-        if ($request->redirect === 'cart') {
-    return redirect()->route('cart.index');
-}
+            $selectedOptions[$option->name] = $selectedValue->value;
+        }
 
-// return back();
+        $cart = $this->getCart();
 
+        // Find an existing item with exactly the same selections.
+        $item = $cart->items()
+            ->where('product_id', $product->id)
+            ->get()
+            ->first(function ($item) use ($selectedOptions) {
+                return ($item->selected_options ?? []) === $selectedOptions;
+            });
 
-
-
-
-
-
-    return response()->json([
-        'success' => true,
-        'message' => 'Produit ajouté au panier.',
-        'cart' => [
-            'total_items' => $cart->total_items,
-            'subtotal' => $cart->subtotal,
-        ],
-    ]);
-}
-    public function update(Request $request, $itemId)
-{
-    $request->validate([
-        'quantity' => ['required', 'integer', 'min:1'],
-    ]);
-
-    $cart = $this->getCart();
-
-    $item = $cart->items()
-        ->where('id', $itemId)
-        ->firstOrFail();
-
-    $variant = $item->variant;
-
-    if ($request->quantity > $variant->stock) {
-
-        return response()->json([
-            'message' => 'Stock insuffisant.'
-        ], 422);
-
-    }
-
-    $item->update([
-        'quantity' => $request->quantity,
-    ]);
-
-    $cart->load('items');
-
-    return response()->json([
-        'item' => [
-            'id' => $item->id,
-            'quantity' => $item->quantity,
-            'line_total' => $item->line_total,
-        ],
-
-        'cart' => [
-            'subtotal' => $cart->subtotal,
-            'total_items' => $cart->total_items,
-        ],
-    ]);
-    }
-
-
-        public function remove($itemId)
-        {
-            $cart = $this->getCart();
-
-            $item = $cart->items()
-                ->where('id', $itemId)
-                ->firstOrFail();
-
-            $item->delete();
-
-            $cart->load('items');
-
-            return response()->json([
-                'success' => true,
-
-                'cart' => [
-                    'subtotal' => $cart->subtotal,
-                    'total_items' => $cart->total_items,
-                ],
+        if ($item) {
+            $item->update([
+                'quantity' => $item->quantity + $request->quantity,
+            ]);
+        } else {
+            $cart->items()->create([
+                'product_id' => $product->id,
+                'quantity' => $request->quantity,
+                'price' => $product->sell_price,
+                'selected_options' => $selectedOptions ?: null,
             ]);
         }
 
+        $cart->load('items');
 
+        if ($request->redirect === 'cart') {
+            return redirect()->route('cart.index');
+        }
 
+        return response()->json([
+            'success' => true,
+            'message' => 'Produit ajouté au panier.',
+            'cart' => [
+                'total_items' => $cart->total_items,
+                'subtotal' => $cart->subtotal,
+            ],
+        ]);
+    }
+
+    public function update(Request $request, $itemId)
+    {
+        $request->validate([
+            'quantity' => ['required', 'integer', 'min:1'],
+        ]);
+
+        $cart = $this->getCart();
+
+        $item = $cart->items()
+            ->where('id', $itemId)
+            ->firstOrFail();
+
+        $item->update([
+            'quantity' => $request->quantity,
+        ]);
+
+        $cart->load('items');
+
+        return response()->json([
+            'item' => [
+                'id' => $item->id,
+                'quantity' => $item->quantity,
+                'line_total' => $item->line_total,
+            ],
+            'cart' => [
+                'subtotal' => $cart->subtotal,
+                'total_items' => $cart->total_items,
+            ],
+        ]);
+    }
+
+    public function remove($itemId)
+    {
+        $cart = $this->getCart();
+
+        $item = $cart->items()
+            ->where('id', $itemId)
+            ->firstOrFail();
+
+        $item->delete();
+
+        $cart->load('items');
+
+        return response()->json([
+            'success' => true,
+            'cart' => [
+                'subtotal' => $cart->subtotal,
+                'total_items' => $cart->total_items,
+            ],
+        ]);
+    }
 
     public function clear()
     {

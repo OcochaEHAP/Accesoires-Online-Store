@@ -4,310 +4,238 @@
 
 @section('content')
 
-<div class="container py-5">
+    <div class="container py-5">
 
-    {{-- TITLE --}}
-    <div class="mb-5">
-        <p class="text-uppercase fw-semibold mb-2"
-           style="color: #a020f0;">
-            ErebusGear
-        </p>
-
-        <h1 class="fw-bold">
-            Votre panier
-        </h1>
-    </div>
-
-
-
-
-
-    {{-- EMPTY CART --}}
-    @if($cart->items->isEmpty())
-
-        <div class="text-center py-5">
-
-            <i class="bi bi-cart-x display-1 text-secondary"></i>
-
-            <h3 class="fw-bold mt-4">
-                Votre panier est vide
-            </h3>
-
-            <p class="text-secondary">
-                Découvrez nos produits et trouvez ce qu'il vous faut.
+        {{-- TITLE --}}
+        <div class="mb-5">
+            <p class="text-uppercase fw-semibold mb-2" style="color: #a020f0;">
+                ErebusGear
             </p>
 
-            <a href="{{ route('products.store.index') }}"
-               class="btn btn-primary mt-3 px-4">
-                Découvrir les produits
-            </a>
-
+            <h1 class="fw-bold">Votre panier</h1>
         </div>
 
-    @else
+        {{-- EMPTY CART --}}
+        @if ($cart->items->isEmpty())
 
-        <div class="row g-4">
+            <div class="text-center py-5">
 
-            {{-- ========================== --}}
-            {{-- CART ITEMS --}}
-            {{-- ========================== --}}
+                <i class="bi bi-cart-x display-1 text-secondary"></i>
 
-            <div class="col-lg-8">
+                <h3 class="fw-bold mt-4">
+                    Votre panier est vide
+                </h3>
 
-                @foreach($cart->items as $item)
+                <p class="text-secondary">
+                    Découvrez nos produits et trouvez ce qu'il vous faut.
+                </p>
 
-                    @php
-                        $product = $item->variant->product;
-                        $image = $product->images->first();
-                    @endphp
+                <a href="{{ route('products.store.index') }}" class="btn btn-primary mt-3 px-4">
+                    Découvrir les produits
+                </a>
 
-                    <div
-                            class="card border-0 shadow-sm rounded-4 mb-3 cart-item"
-                            data-item-id="{{ $item->id }}"
-                        >
+            </div>
+        @else
+            <div class="row g-4">
 
-                        <div class="card-body p-3">
+                {{-- CART ITEMS --}}
+                <div class="col-lg-8">
 
-                            <div class="row align-items-center g-3">
+                    @foreach ($cart->items as $item)
+                        @php
+                            $product = $item->product;
+                            $image = $product?->images->first();
+                        @endphp
 
-                                {{-- IMAGE --}}
-                                <div class="col-4 col-md-2">
+                        @if ($product)
+                            <div class="card border-0 shadow-sm rounded-4 mb-3 cart-item"
+                                data-item-id="{{ $item->id }}">
 
-                                    @if($image)
+                                <div class="card-body p-3">
 
-                                        <img
-                                            src="{{ asset('storage/products/' . $image->image) }}"
-                                            alt="{{ $product->name }}"
-                                            class="img-fluid rounded-3"
-                                            style="
-                                                width: 100px;
-                                                height: 100px;
-                                                object-fit: cover;
-                                            "
-                                        >
+                                    <div class="row align-items-center g-3">
 
-                                    @else
+                                        {{-- IMAGE --}}
+                                        <div class="col-4 col-md-2">
 
-                                        <div
-                                            class="bg-light rounded-3 d-flex
-                                                   align-items-center
-                                                   justify-content-center"
-                                            style="
-                                                width: 100px;
-                                                height: 100px;
-                                            "
-                                        >
-                                            <i class="bi bi-image text-secondary fs-3"></i>
+                                            @if ($image)
+                                                <img src="{{ asset('storage/products/' . $image->image) }}"
+                                                    alt="{{ $product->name }}" class="img-fluid rounded-3"
+                                                    style="
+                                                    width: 100px;
+                                                    height: 100px;
+                                                    object-fit: cover;
+                                                ">
+                                            @else
+                                                <div class="bg-light rounded-3 d-flex
+                                                        align-items-center justify-content-center"
+                                                    style="width: 100px; height: 100px;">
+
+                                                    <i class="bi bi-image text-secondary fs-3"></i>
+
+                                                </div>
+                                            @endif
+
                                         </div>
 
-                                    @endif
+                                        {{-- PRODUCT INFO --}}
+                                        <div class="col-8 col-md-4">
 
-                                </div>
+                                            <h5 class="fw-bold mb-1">
+                                                {{ $product->name }}
+                                            </h5>
 
+                                            {{-- SELECTED OPTIONS --}}
+                                            @if (!empty($item->selected_options))
+                                                <div class="mt-2">
 
-                                {{-- PRODUCT INFO --}}
-                                <div class="col-8 col-md-4">
+                                                    @foreach ($item->selected_options as $name => $value)
+                                                        <div class="small text-secondary">
+                                                            {{ $name }}:
+                                                            <span class="text-dark fw-semibold">
+                                                                {{ $value }}
+                                                            </span>
+                                                        </div>
+                                                    @endforeach
 
-                                    <h5 class="fw-bold mb-1">
-                                        {{ $product->name }}
-                                    </h5>
+                                                </div>
+                                            @endif
 
-                                    @if($item->variant->name !== 'DEFAULT')
-                                        <small class="text-secondary">
-                                            {{ $item->variant->name }}
-                                        </small>
-                                    @endif
+                                            <div class="mt-2">
+                                                <span class="fw-semibold">
+                                                    {{ number_format($item->price, 0, ',', ' ') }}
+                                                    DA
+                                                </span>
+                                            </div>
 
-                                    <div class="mt-2">
-                                        <span class="fw-semibold">
-                                            {{ number_format($item->price, 0, ',', ' ') }}
-                                            DA
-                                        </span>
+                                        </div>
+
+                                        {{-- QUANTITY --}}
+                                        <div class="col-6 col-md-3">
+
+                                            <form action="{{ route('cart.update', $item->id) }}" method="POST"
+                                                class="quantity-form d-flex align-items-center">
+
+                                                @csrf
+                                                @method('PUT')
+
+                                                <button type="button" class="btn btn-outline-secondary quantity-btn"
+                                                    data-action="decrease">
+                                                    −
+                                                </button>
+
+                                                <input type="number" name="quantity" value="{{ $item->quantity }}"
+                                                    min="1" class="form-control text-center mx-1 quantity-input"
+                                                    style="width: 60px;">
+
+                                                <button type="button" class="btn btn-outline-secondary quantity-btn"
+                                                    data-action="increase">
+                                                    +
+                                                </button>
+
+                                            </form>
+
+                                        </div>
+
+                                        {{-- TOTAL + DELETE --}}
+                                        <div class="col-6 col-md-3 text-md-end">
+
+                                            <div class="fw-bold mb-2 line-total" data-item-id="{{ $item->id }}">
+                                                {{ number_format($item->line_total, 0, ',', ' ') }} DA
+                                            </div>
+
+                                            <form action="{{ route('cart.remove', $item->id) }}" method="POST"
+                                                class="remove-item-form">
+
+                                                @csrf
+                                                @method('DELETE')
+
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                    <i class="bi bi-trash me-1"></i>
+                                                    Supprimer
+                                                </button>
+
+                                            </form>
+
+                                        </div>
+
                                     </div>
 
                                 </div>
 
+                            </div>
+                        @endif
+                    @endforeach
 
-                                {{-- QUANTITY --}}
-                                <div class="col-6 col-md-3">
+                    {{-- CLEAR CART --}}
+                    <div class="text-end mt-3">
 
-                                                                        <form
-                                        action="{{ route('cart.update', $item->id) }}"
-                                        method="POST"
-                                        class="quantity-form d-flex align-items-center"
-                                    >
-                                        @csrf
-                                @method('PUT')
+                        <form action="{{ route('cart.clear') }}" method="POST">
 
-                                <button
-                                    type="button"
-                                    class="btn btn-outline-secondary quantity-btn"
-                                    data-action="decrease"
-                                >
-                                    −
-                                </button>
+                            @csrf
+                            @method('DELETE')
 
-                                <input
-                                    type="number"
-                                    name="quantity"
-                                    value="{{ $item->quantity }}"
-                                    min="1"
-                                    max="{{ $item->variant->stock }}"
-                                    class="form-control text-center mx-1 quantity-input"
-                                    style="width: 60px;"
-                                >
+                            <button type="submit" class="btn btn-link text-danger text-decoration-none">
+                                Vider le panier
+                            </button>
 
-                                <button
-                                    type="button"
-                                    class="btn btn-outline-secondary quantity-btn"
-                                    data-action="increase"
-                                >
-                                    +
-                                </button>
-                            </form>
-                                </div>
+                        </form>
 
+                    </div>
 
-                                {{-- TOTAL + DELETE --}}
-                                <div class="col-6 col-md-3 text-md-end">
+                </div>
 
-                                    <div
-                                            class="fw-bold mb-2 line-total"
-                                            data-item-id="{{ $item->id }}"
-                                        >
-                                            {{ number_format($item->line_total, 0, ',', ' ') }} DA
-                                        </div>
+                {{-- SUMMARY --}}
+                <div class="col-lg-4">
 
-                                        <form
-                                            action="{{ route('cart.remove', $item->id) }}"
-                                            method="POST"
-                                            class="remove-item-form"
-                                        >
-                                            @csrf
-                                            @method('DELETE')
+                    <div class="card border-0 shadow-sm rounded-4">
 
-                                            <button
-                                                type="submit"
-                                                class="btn btn-sm btn-outline-danger"
-                                            >
-                                                <i class="bi bi-trash me-1"></i>
-                                                Supprimer
-                                            </button>
+                        <div class="card-body p-4">
 
-                                        </form>
+                            <h4 class="fw-bold mb-4">Résumé</h4>
 
-                                </div>
+                            <div class="d-flex justify-content-between mb-3">
+
+                                <span class="text-secondary">Articles</span>
+
+                                <span id="cartTotalItems">
+                                    {{ $cart->total_items }}
+                                </span>
 
                             </div>
 
-                        </div>
+                            <div class="d-flex justify-content-between mb-3">
 
-                    </div>
+                                <span class="text-secondary">Sous-total</span>
 
-                @endforeach
+                                <span id="cartSubtotal" class="fw-semibold">
+                                    {{ number_format($cart->subtotal, 0, ',', ' ') }} DA
+                                </span>
 
+                            </div>
 
-                {{-- CLEAR CART --}}
-                <div class="text-end mt-3">
+                            <hr>
 
-                    <form
-                        action="{{ route('cart.clear') }}"
-                        method="POST"
-                    >
+                            <div class="d-flex justify-content-between mb-4">
 
-                        @csrf
-                        @method('DELETE')
+                                <span class="fw-bold">Total</span>
 
-                        <button
-                            type="submit"
-                            class="btn btn-link text-danger text-decoration-none"
-                        >
-                            Vider le panier
-                        </button>
+                                <span id="cartTotal" class="fw-bold fs-4" style="color: #a020f0;">
+                                    {{ number_format($cart->subtotal, 0, ',', ' ') }} DA
+                                </span>
 
-                    </form>
+                            </div>
 
-                </div>
+                            {{-- CHECKOUT --}}
+                            <a href="{{ route('checkout.index') }}" class="btn btn-primary w-100 py-3">
+                                Passer la commande
+                            </a>
 
-            </div>
-
-
-            {{-- ========================== --}}
-            {{-- SUMMARY --}}
-            {{-- ========================== --}}
-
-            <div class="col-lg-4">
-
-                <div class="card border-0 shadow-sm rounded-4">
-
-                    <div class="card-body p-4">
-
-                        <h4 class="fw-bold mb-4">
-                            Résumé
-                        </h4>
-
-
-                        <div class="d-flex justify-content-between mb-3">
-
-                            <span class="text-secondary">
-                                Articles
-                            </span>
-
-                            <span id="cartTotalItems">
-                                {{ $cart->total_items }}
-                            </span>
+                            <p class="text-center text-secondary small mt-3 mb-0">
+                                Paiement à la livraison
+                            </p>
 
                         </div>
-
-
-                        <div class="d-flex justify-content-between mb-3">
-
-                            <span class="text-secondary">
-                                Sous-total
-                            </span>
-
-                            <span
-                            id="cartSubtotal"
-                            class="fw-semibold"
-                            >
-                                {{ number_format($cart->subtotal, 0, ',', ' ') }} DA
-                            </span>
-
-                        </div>
-
-
-                        <hr>
-
-
-                        <div class="d-flex justify-content-between mb-4">
-
-                            <span class="fw-bold">
-                                Total
-                            </span>
-
-                            <span
-                                id="cartTotal"
-                                class="fw-bold fs-4"
-                                style="color: #a020f0;"
-                            >
-                                {{ number_format($cart->subtotal, 0, ',', ' ') }}
-                                DA
-                            </span>
-
-                        </div>
-
-
-                        {{-- CHECKOUT --}}
-                        <a
-                            href="{{ route('checkout.index') }}"
-                            class="btn btn-primary w-100 py-3"
-                        >
-                            Passer la commande
-                        </a>
-
-                        <p class="text-center text-secondary small mt-3 mb-0">
-                            Paiement à la livraison
-                        </p>
 
                     </div>
 
@@ -315,225 +243,195 @@
 
             </div>
 
-        </div>
+        @endif
 
-    @endif
+    </div>
 
-</div>
 
+    <script>
+        // ==========================
+        // QUANTITY CONTROLS
+        // ==========================
 
-<script>
+        document.querySelectorAll('.quantity-form').forEach(form => {
 
-document.querySelectorAll('.quantity-form').forEach(form => {
+            const input = form.querySelector('.quantity-input');
 
-    const input = form.querySelector('.quantity-input');
+            form.querySelectorAll('.quantity-btn').forEach(button => {
 
-    form.querySelectorAll('.quantity-btn').forEach(button => {
+                button.addEventListener('click', async function() {
 
-        button.addEventListener('click', async function () {
+                    let quantity = parseInt(input.value) || 1;
 
-            let quantity = parseInt(input.value) || 1;
+                    if (this.dataset.action === 'increase') {
+                        quantity++;
+                    }
 
-            if (this.dataset.action === 'increase') {
-                quantity++;
-            }
+                    if (this.dataset.action === 'decrease') {
+                        quantity--;
+                    }
 
-            if (this.dataset.action === 'decrease') {
-                quantity--;
-            }
+                    quantity = Math.max(quantity, 1);
 
-            const min = parseInt(input.min) || 1;
-            const max = parseInt(input.max);
+                    input.value = quantity;
 
-            quantity = Math.max(quantity, min);
+                    await updateCart(form, quantity);
 
-            if (!isNaN(max)) {
-                quantity = Math.min(quantity, max);
-            }
-
-            input.value = quantity;
-
-            await updateCart(form, quantity);
-
-        });
-
-    });
-
-
-    input.addEventListener('change', async function () {
-
-        let quantity = parseInt(this.value) || 1;
-
-        const min = parseInt(this.min) || 1;
-        const max = parseInt(this.max);
-
-        quantity = Math.max(quantity, min);
-
-        if (!isNaN(max)) {
-            quantity = Math.min(quantity, max);
-        }
-
-        this.value = quantity;
-
-        await updateCart(form, quantity);
-
-    });
-
-});
-
-
-async function updateCart(form, quantity)
-{
-    const url = form.action;
-
-    const formData = new FormData(form);
-
-    formData.set('quantity', quantity);
-
-    try {
-
-        const response = await fetch(url, {
-
-            method: 'POST',
-
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest',
-                'Accept': 'application/json'
-            },
-
-            body: formData
-
-        });
-
-
-        if (!response.ok) {
-            throw new Error('Erreur lors de la mise à jour.');
-        }
-
-
-        const data = await response.json();
-
-        // Update line total
-        const lineTotal = document.querySelector(
-            `.line-total[data-item-id="${data.item.id}"]`
-        );
-
-        if (lineTotal) {
-
-            lineTotal.textContent =
-                new Intl.NumberFormat('fr-FR').format(data.item.line_total)
-                + ' DA';
-
-        }
-
-
-        // Update subtotal
-        const subtotal = document.getElementById('cartSubtotal');
-        const total = document.getElementById('cartTotal');
-
-        if (subtotal) {
-
-            subtotal.textContent =
-                new Intl.NumberFormat('fr-FR').format(data.cart.subtotal)
-                + ' DA';
-            }
-
-        if (total) {
-            total.textContent =
-                new Intl.NumberFormat('fr-FR').format(data.cart.subtotal)
-                + ' DA';
-        }
-
-
-    } catch (error) {
-
-        console.error(error);
-
-    }
-}
-
-
-
-
-
-
-
-document.querySelectorAll('.remove-item-form').forEach(form => {
-
-    form.addEventListener('submit', async function (event) {
-
-        event.preventDefault();
-
-        const cartItem = form.closest('.cart-item');
-
-        try {
-
-            const response = await fetch(form.action, {
-
-                method: 'POST',
-
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Accept': 'application/json'
-                },
-
-                body: new FormData(form)
+                });
 
             });
 
-            if (!response.ok) {
-                throw new Error('Erreur lors de la suppression.');
+            input.addEventListener('change', async function() {
+
+                let quantity = parseInt(this.value) || 1;
+
+                quantity = Math.max(quantity, 1);
+
+                this.value = quantity;
+
+                await updateCart(form, quantity);
+
+            });
+
+        });
+
+
+        // ==========================
+        // UPDATE CART
+        // ==========================
+
+        async function updateCart(form, quantity) {
+            const formData = new FormData(form);
+
+            formData.set('quantity', quantity);
+
+            try {
+
+                const response = await fetch(form.action, {
+
+                    method: 'POST',
+
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json'
+                    },
+
+                    body: formData
+
+                });
+
+                if (!response.ok) {
+                    throw new Error('Erreur lors de la mise à jour.');
+                }
+
+                const data = await response.json();
+
+                // Update line total
+                const lineTotal = document.querySelector(
+                    `.line-total[data-item-id="${data.item.id}"]`
+                );
+
+                if (lineTotal) {
+                    lineTotal.textContent =
+                        new Intl.NumberFormat('fr-FR').format(data.item.line_total) +
+                        ' DA';
+                }
+
+                // Update subtotal and total
+                const formattedSubtotal =
+                    new Intl.NumberFormat('fr-FR').format(data.cart.subtotal) +
+                    ' DA';
+
+                const subtotal = document.getElementById('cartSubtotal');
+                const total = document.getElementById('cartTotal');
+
+                if (subtotal) subtotal.textContent = formattedSubtotal;
+                if (total) total.textContent = formattedSubtotal;
+
+                // Update item count
+                const totalItems = document.getElementById('cartTotalItems');
+
+                if (totalItems) {
+                    totalItems.textContent = data.cart.total_items;
+                }
+
+            } catch (error) {
+
+                console.error(error);
+                alert('Impossible de mettre à jour le panier.');
+
             }
-
-            const data = await response.json();
-
-
-            // Remove item from the page
-            cartItem.remove();
-
-
-            // Update subtotal
-            const subtotal = document.getElementById('cartSubtotal');
-
-            if (subtotal) {
-
-                subtotal.textContent =
-                    new Intl.NumberFormat('fr-FR')
-                        .format(data.cart.subtotal)
-                    + ' DA';
-
-            }
-
-
-            // Update total items
-            const totalItems = document.getElementById('cartTotalItems');
-
-            if (totalItems) {
-
-                totalItems.textContent = data.cart.total_items;
-
-            }
-
-
-            // If cart is empty
-            if (data.cart.total_items === 0) {
-
-                location.reload();
-
-            }
-
-        } catch (error) {
-
-            console.error(error);
-
         }
 
-    });
 
-});
+        // ==========================
+        // REMOVE ITEMS
+        // ==========================
 
+        document.querySelectorAll('.remove-item-form').forEach(form => {
 
+            form.addEventListener('submit', async function(event) {
 
-</script>
+                event.preventDefault();
+
+                const cartItem = form.closest('.cart-item');
+
+                try {
+
+                    const response = await fetch(form.action, {
+
+                        method: 'POST',
+
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'Accept': 'application/json'
+                        },
+
+                        body: new FormData(form)
+
+                    });
+
+                    if (!response.ok) {
+                        throw new Error('Erreur lors de la suppression.');
+                    }
+
+                    const data = await response.json();
+
+                    cartItem.remove();
+
+                    // Update subtotal and total
+                    const formattedSubtotal =
+                        new Intl.NumberFormat('fr-FR').format(data.cart.subtotal) +
+                        ' DA';
+
+                    const subtotal = document.getElementById('cartSubtotal');
+                    const total = document.getElementById('cartTotal');
+
+                    if (subtotal) subtotal.textContent = formattedSubtotal;
+                    if (total) total.textContent = formattedSubtotal;
+
+                    // Update item count
+                    const totalItems = document.getElementById('cartTotalItems');
+
+                    if (totalItems) {
+                        totalItems.textContent = data.cart.total_items;
+                    }
+
+                    // Reload if cart is empty
+                    if (data.cart.total_items === 0) {
+                        location.reload();
+                    }
+
+                } catch (error) {
+
+                    console.error(error);
+                    alert('Impossible de supprimer cet article.');
+
+                }
+
+            });
+
+        });
+    </script>
 
 @endsection

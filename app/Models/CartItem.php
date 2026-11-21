@@ -6,19 +6,23 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+
+
 class CartItem extends Model
 {
     use HasFactory;
 
     protected $fillable = [
         'cart_id',
-        'product_variant_id',
+        'product_id',
         'quantity',
         'price',
+        'selected_options',
     ];
 
     protected $casts = [
         'price' => 'decimal:2',
+        'selected_options' => 'array',
     ];
 
     public function cart(): BelongsTo
@@ -26,14 +30,10 @@ class CartItem extends Model
         return $this->belongsTo(Cart::class);
     }
 
-    public function variant(): BelongsTo
-{
-    return $this->belongsTo(
-        ProductVariant::class,
-        'product_variant_id',
-        'id'
-    );
-}
+    public function product(): BelongsTo
+    {
+        return $this->belongsTo(Product::class);
+    }
 
     public function getLineTotalAttribute(): float
     {

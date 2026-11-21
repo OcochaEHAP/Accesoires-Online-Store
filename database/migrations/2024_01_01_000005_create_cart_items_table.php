@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -10,13 +11,26 @@ return new class extends Migration
     {
         Schema::create('cart_items', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('cart_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('product_variant_id')->constrained('product_variants')->cascadeOnDelete();
+
+            $table->foreignId('cart_id')
+                ->constrained()
+                ->cascadeOnDelete();
+
+            $table->foreignId('product_id')
+                ->constrained()
+                ->cascadeOnDelete();
+
             $table->unsignedInteger('quantity')->default(1);
-            $table->decimal('price', 10, 2); // snapshot of product price when added
+
+            // Price snapshot when the product enters the cart
+            $table->decimal('price', 10, 2);
+
+            // Example: {"Color": "Black", "Size": "Large"}
+            $table->json('selected_options')->nullable();
+
             $table->timestamps();
 
-            $table->unique(['cart_id', 'product_variant_id']);
+            $table->index(['cart_id', 'product_id']);
         });
     }
 
