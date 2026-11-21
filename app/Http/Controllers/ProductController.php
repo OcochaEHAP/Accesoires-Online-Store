@@ -50,7 +50,7 @@ class ProductController extends Controller
 
         $validated = $request->validate($rules);
 
-        DB::transaction(function () use ($validated, $hasOptions, &$product) {
+        $product = DB::transaction(function () use ($validated, $hasOptions, $request) {
 
             $product = Product::create([
                 'name' => $validated['name'],
@@ -62,37 +62,42 @@ class ProductController extends Controller
                 'sell_price' => $validated['sell_price'] ?? null,
             ]);
 
-            if (!$hasOptions) {
-                return;
-            }
+            if ($hasOptions) {
+                foreach ($validated['options'] as $optionPosition => $optionData) {
 
-            foreach ($validated['options'] as $optionPosition => $optionData) {
-
-                $option = $product->options()->create([
-                    'name' => trim($optionData['name']),
-                    'position' => $optionPosition,
-                ]);
-
-                foreach ($optionData['values'] as $valuePosition => $valueData) {
-                    $option->values()->create([
-                        'value' => trim($valueData['value']),
-                        'position' => $valuePosition,
+                    $option = $product->options()->create([
+                        'name' => trim($optionData['name']),
+                        'position' => $optionPosition,
                     ]);
+
+                    foreach ($optionData['values'] as $valuePosition => $valueData) {
+                        $option->values()->create([
+                            'value' => trim($valueData['value']),
+                            'position' => $valuePosition,
+                        ]);
+                    }
                 }
             }
+
+            // Store product images
+            $sortOrder = 0;
+
+            foreach ($request->file('images', []) as $image) {
+                if (!$image || !$image->isValid()) {
+                    continue;
+                }
+
+                $path = $image->store('products', 'public');
+
+                $product->images()->create([
+                    'image' => basename($path),
+                    'sort_order' => $sortOrder++,
+                ]);
+            }
+
+            return $product;
         });
 
-        // Store product images
-        foreach ($request->file('images', []) as $image) {
-            $path = $image->store('products', 'public');
-
-            $product->images()->create([
-                'image' => basename($path),
-                'sort_order' => $product->images()->count(),
-            ]);
-        }
-
-        // return('created succefully');
         return redirect()
             ->route('products.index')
             ->with('success', 'Product created successfully.');
