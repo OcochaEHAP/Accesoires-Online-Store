@@ -4,399 +4,309 @@
 
 @section('content')
 
-<div class="container py-5">
+    <div class="container py-5">
 
-    <div class="mb-5">
-        <p class="text-uppercase fw-semibold mb-2"
-           style="color: #a020f0;">
-            ErebusGear
-        </p>
+        {{-- Header --}}
+        <div class="mb-5">
+            <p class="text-uppercase fw-semibold mb-2" style="color: #a855f7; letter-spacing: 2px;">
+                EREBUSGEAR
+            </p>
 
-        <h1 class="fw-bold">
-            Passer la commande
-        </h1>
+            <h1 class="fw-bold text-white">
+                Finaliser votre <span style="color: #a855f7;">commande.</span>
+            </h1>
 
-        <p class="text-secondary mb-0">
-            Remplissez vos informations pour confirmer votre commande.
-        </p>
-    </div>
-
-
-    @if(session('error'))
-        <div class="alert alert-danger">
-            {{ session('error') }}
+            <p class="text-secondary mb-0">
+                Encore quelques informations pour recevoir votre commande.
+            </p>
         </div>
-    @endif
 
+        {{-- Error --}}
+        @if (session('error'))
+            <div class="alert alert-danger rounded-3">
+                {{ session('error') }}
+            </div>
+        @endif
 
-    <div class="row g-4">
+        <div class="row g-4">
 
-        {{-- ========================= --}}
-        {{-- CUSTOMER INFORMATION --}}
-        {{-- ========================= --}}
+            {{-- CUSTOMER INFORMATION --}}
+            <div class="col-lg-7">
 
-        <div class="col-lg-7">
+                <div class="card bg-black border-secondary rounded-4">
+                    <div class="card-body p-4 p-md-5">
 
-            <div class="card border-0 shadow-sm rounded-4">
+                        <div class="d-flex align-items-center gap-3 mb-4">
+                            <div class="d-flex align-items-center justify-content-center rounded-3"
+                                style="width: 45px; height: 45px; background: rgba(168,85,247,.12); color: #a855f7;">
+                                <i class="bi bi-truck fs-4"></i>
+                            </div>
 
-                <div class="card-body p-4">
-
-                    <h4 class="fw-bold mb-4">
-                        Informations de livraison
-                    </h4>
-
-
-                    <form
-                        action="{{ route('checkout.store') }}"
-                        method="POST"
-                    >
-
-                        @csrf
-
-
-                        {{-- NAME --}}
-                        <div class="mb-3">
-
-                            <label
-                                for="customer_name"
-                                class="form-label fw-semibold"
-                            >
-                                Nom complet
-                            </label>
-
-                            <input
-                                type="text"
-                                name="customer_name"
-                                id="customer_name"
-                                class="form-control form-control-lg @error('customer_name') is-invalid @enderror"
-                                value="{{ old('customer_name') }}"
-                                placeholder="Votre nom complet"
-                                required
-                            >
-
-                            @error('customer_name')
-                                <div class="invalid-feedback">
-                                    {{ $message }}
-                                </div>
-                            @enderror
-
+                            <div>
+                                <h4 class="fw-bold text-white mb-1">
+                                    Informations de livraison
+                                </h4>
+                                <p class="text-secondary small mb-0">
+                                    Où devons-nous livrer votre commande ?
+                                </p>
+                            </div>
                         </div>
 
+                        <form action="{{ route('checkout.store') }}" method="POST">
+                            @csrf
 
-                        {{-- PHONE --}}
-                        <div class="mb-3">
+                            {{-- NAME --}}
+                            <div class="mb-4">
+                                <label for="customer_name" class="form-label text-white fw-semibold">
+                                    Nom complet
+                                </label>
 
-                            <label
-                                for="phone"
-                                class="form-label fw-semibold"
-                            >
-                                Numéro de téléphone
-                            </label>
+                                <input type="text" name="customer_name" id="customer_name"
+                                    class="form-control form-control-lg bg-dark text-white border-secondary @error('customer_name') is-invalid @enderror"
+                                    value="{{ old('customer_name') }}" placeholder="Votre nom complet" required>
 
-                            <input
-                                type="tel"
-                                name="phone"
-                                id="phone"
-                                class="form-control form-control-lg @error('phone') is-invalid @enderror"
-                                value="{{ old('phone') }}"
-                                placeholder="05 XX XX XX XX"
-                                required
-                            >
+                                @error('customer_name')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
 
-                            @error('phone')
-                                <div class="invalid-feedback">
-                                    {{ $message }}
-                                </div>
-                            @enderror
+                            {{-- PHONE --}}
+                            <div class="mb-4">
+                                <label for="phone" class="form-label text-white fw-semibold">
+                                    Numéro de téléphone
+                                </label>
 
-                        </div>
+                                <input type="tel" name="phone" id="phone"
+                                    class="form-control form-control-lg bg-dark text-white border-secondary @error('phone') is-invalid @enderror"
+                                    value="{{ old('phone') }}" placeholder="05 XX XX XX XX" required>
 
+                                @error('phone')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
 
-                        {{-- WILAYA --}}
-                        <div class="mb-3">
+                            {{-- WILAYA --}}
+                            <div class="mb-4">
+                                <label for="wilaya" class="form-label text-white fw-semibold">
+                                    Wilaya
+                                </label>
 
-                            <label
-                                for="wilaya"
-                                class="form-label fw-semibold"
-                            >
-                                Wilaya
-                            </label>
+                                <input type="text" name="wilaya" id="wilaya"
+                                    class="form-control form-control-lg bg-dark text-white border-secondary @error('wilaya') is-invalid @enderror"
+                                    value="{{ old('wilaya') }}" placeholder="Votre Wilaya" required>
 
-                            <input
-                                type="text"
-                                name="wilaya"
-                                id="wilaya"
-                                class="form-control form-control-lg @error('wilaya') is-invalid @enderror"
-                                value="{{ old('wilaya') }}"
-                                placeholder="Votre Wilaya "
-                                required
-                            >
+                                @error('wilaya')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
 
+                            {{-- ADDRESS --}}
+                            <div class="mb-4">
+                                <label for="address" class="form-label text-white fw-semibold">
+                                    Adresse de livraison
+                                </label>
 
+                                <textarea name="address" id="address" rows="3"
+                                    class="form-control bg-dark text-white border-secondary @error('address') is-invalid @enderror"
+                                    placeholder="Commune, quartier, rue, numéro..." required>{{ old('address') }}</textarea>
 
+                                @error('address')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
 
+                            {{-- NOTE --}}
+                            <div class="mb-4">
+                                <label for="note" class="form-label text-white fw-semibold">
+                                    Remarque
+                                    <span class="text-secondary fw-normal">(optionnel)</span>
+                                </label>
 
-                            @error('wilaya')
-                                <div class="invalid-feedback">
-                                    {{ $message }}
-                                </div>
-                            @enderror
+                                <textarea name="note" id="note" rows="3" class="form-control bg-dark text-white border-secondary"
+                                    placeholder="Une remarque concernant votre commande...">{{ old('note') }}</textarea>
+                            </div>
 
-                        </div>
+                            {{-- PAYMENT --}}
+                            <div class="rounded-4 p-3 mb-4" style="background: #15121c; border: 1px solid #393044;">
 
-
-                        {{-- ADDRESS --}}
-                        <div class="mb-3">
-
-                            <label
-                                for="address"
-                                class="form-label fw-semibold"
-                            >
-                                Adresse de livraison
-                            </label>
-
-                            <textarea
-                                name="address"
-                                id="address"
-                                rows="3"
-                                class="form-control @error('address') is-invalid @enderror"
-                                placeholder="Adresse complète..."
-                                required
-                            >{{ old('address') }}</textarea>
-
-                            @error('address')
-                                <div class="invalid-feedback">
-                                    {{ $message }}
-                                </div>
-                            @enderror
-
-                        </div>
-
-
-                        {{-- NOTE --}}
-                        <div class="mb-4">
-
-                            <label
-                                for="note"
-                                class="form-label fw-semibold"
-                            >
-                                Remarque
-                                <span class="text-secondary fw-normal">
-                                    (optionnel)
-                                </span>
-                            </label>
-
-                            <textarea
-                                name="note"
-                                id="note"
-                                rows="3"
-                                class="form-control"
-                                placeholder="Une remarque concernant votre commande..."
-                            >{{ old('note') }}</textarea>
-
-                        </div>
-
-
-                        {{-- PAYMENT --}}
-                        <div class="border rounded-3 p-3 mb-4">
-
-                            <div class="d-flex align-items-center">
-
-                                <i
-                                    class="bi bi-cash-stack fs-3 me-3"
-                                    style="color: #a020f0;"
-                                ></i>
-
-                                <div>
-
-                                    <div class="fw-bold">
-                                        Paiement à la livraison
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="d-flex align-items-center justify-content-center rounded-3"
+                                        style="width: 45px; height: 45px; background: rgba(168,85,247,.12); color: #a855f7;">
+                                        <i class="bi bi-cash-stack fs-4"></i>
                                     </div>
 
-                                    <small class="text-secondary">
-                                        Vous payez lors de la réception de votre commande.
-                                    </small>
+                                    <div>
+                                        <div class="fw-bold text-white">
+                                            Paiement à la livraison
+                                        </div>
 
+                                        <small class="text-secondary">
+                                            Payez uniquement lors de la réception de votre commande.
+                                        </small>
+                                    </div>
+
+                                    <div class="ms-auto">
+                                        <i class="bi bi-check-circle-fill fs-4" style="color: #a855f7;"></i>
+                                    </div>
                                 </div>
-
                             </div>
 
-                        </div>
+                            {{-- SUBMIT --}}
+                            <button type="submit" class="btn btn-primary btn-lg w-100 py-3 fw-semibold rounded-3">
+                                <i class="bi bi-check-circle me-2"></i>
+                                Confirmer ma commande
+                            </button>
 
+                            <p class="text-secondary text-center small mt-3 mb-0">
+                                En confirmant, vous validez votre commande.
+                            </p>
 
-                        <button
-                            type="submit"
-                            class="btn btn-primary btn-lg w-100 py-3"
-                        >
-                            <i class="bi bi-check-circle me-2"></i>
-                            Confirmer la commande
-                        </button>
-
-                    </form>
-
+                        </form>
+                    </div>
                 </div>
-
             </div>
 
-        </div>
+            {{-- ORDER SUMMARY --}}
+            <div class="col-lg-5">
 
+                <div class="card bg-black border-secondary rounded-4 sticky-lg-top" style="top: 100px;">
 
-        {{-- ========================= --}}
-        {{-- ORDER SUMMARY --}}
-        {{-- ========================= --}}
+                    <div class="card-body p-4">
 
-        <div class="col-lg-5">
+                        <h4 class="fw-bold text-white mb-1">
+                            Votre commande
+                        </h4>
 
-            <div class="card border-0 shadow-sm rounded-4">
+                        <p class="text-secondary small mb-4">
+                            {{ $cart->total_items }} article(s) dans votre panier
+                        </p>
 
-                <div class="card-body p-4">
-
-                    <h4 class="fw-bold mb-4">
-                        Votre commande
-                    </h4>
-
-
-                    @foreach($cart->items as $item)
-
-                        <div class="d-flex align-items-center mb-3">
+                        {{-- ITEMS --}}
+                        @foreach ($cart->items as $item)
 
                             @php
-                                $product = $item->variant->product;
-                                $image = $product->images->first();
+                                $product = $item->product;
+                                $image = $product?->images->first();
                             @endphp
 
+                            @if ($product)
+                                <div class="d-flex gap-3 mb-4">
 
-                            @if($image)
+                                    {{-- IMAGE --}}
+                                    @if ($image)
+                                        <img src="{{ asset('storage/products/' . $image->image) }}"
+                                            alt="{{ $product->name }}" class="rounded-3"
+                                            style="width: 75px; height: 75px; object-fit: cover;">
+                                    @else
+                                        <div class="rounded-3 bg-dark d-flex align-items-center justify-content-center"
+                                            style="width: 75px; height: 75px; flex-shrink: 0;">
+                                            <i class="bi bi-image text-secondary fs-4"></i>
+                                        </div>
+                                    @endif
 
-                                <img
-                                    src="{{ asset('storage/products/' . $image->image) }}"
-                                    alt="{{ $product->name }}"
-                                    class="rounded-3 me-3"
-                                    style="
-                                        width: 70px;
-                                        height: 70px;
-                                        object-fit: cover;
-                                    "
-                                >
+                                    {{-- DETAILS --}}
+                                    <div class="flex-grow-1">
 
-                            @else
+                                        <div class="fw-semibold text-white">
+                                            {{ $product->name }}
+                                        </div>
 
-                                <div
-                                    class="bg-light rounded-3 me-3 d-flex
-                                           align-items-center
-                                           justify-content-center"
-                                    style="
-                                        width: 70px;
-                                        height: 70px;
-                                    "
-                                >
-                                    <i class="bi bi-image text-secondary"></i>
+                                        {{-- SELECTED OPTIONS --}}
+                                        @if (!empty($item->selected_options))
+                                            <div class="mt-1">
+                                                @foreach ($item->selected_options as $optionName => $optionValue)
+                                                    <div class="small text-secondary">
+                                                        {{ $optionName }} :
+                                                        <span class="text-white">
+                                                            {{ $optionValue }}
+                                                        </span>
+                                                    </div>
+                                                @endforeach
+                                            </div>
+                                        @endif
+
+                                        <div class="small text-secondary mt-1">
+                                            Quantité : {{ $item->quantity }}
+                                        </div>
+
+                                    </div>
+
+                                    {{-- PRICE --}}
+                                    <div class="text-end">
+                                        <div class="fw-semibold text-white">
+                                            {{ number_format($item->line_total, 0, ',', ' ') }}
+                                            <small>DA</small>
+                                        </div>
+                                    </div>
+
                                 </div>
-
                             @endif
 
+                        @endforeach
 
-                            <div class="flex-grow-1">
+                        <hr class="border-secondary">
 
-                                <div class="fw-semibold">
-                                    {{ $product->name }}
-                                </div>
+                        {{-- SUBTOTAL --}}
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="text-secondary">Sous-total</span>
 
-                                @if($item->variant->name !== 'DEFAULT')
-
-                                    <small class="text-secondary">
-                                        {{ $item->variant->name }}
-                                    </small>
-
-                                @endif
-
-                                <div class="small text-secondary">
-                                    Quantité : {{ $item->quantity }}
-                                </div>
-
-                            </div>
-
-
-                            <div class="fw-semibold">
-
-                                {{ number_format($item->line_total, 0, ',', ' ') }}
-                                DA
-
-                            </div>
-
+                            <span class="text-white">
+                                {{ number_format($cart->subtotal, 0, ',', ' ') }} DA
+                            </span>
                         </div>
 
-                    @endforeach
+                        {{-- DELIVERY --}}
+                        <div class="d-flex justify-content-between gap-3 mb-3">
+                            <span class="text-secondary">Livraison</span>
 
+                            <span class="text-white text-end small">
+                                À confirmer par téléphone
+                            </span>
+                        </div>
 
-                    <hr class="my-4">
+                        <hr class="border-secondary">
 
+                        {{-- TOTAL --}}
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <div>
+                                <div class="fw-bold text-white fs-5">
+                                    Total
+                                </div>
+                                <small class="text-secondary">
+                                    Hors frais de livraison
+                                </small>
+                            </div>
 
-                    <div class="d-flex justify-content-between mb-2">
+                            <div class="fw-bold fs-4" style="color: #a855f7;">
+                                {{ number_format($cart->subtotal, 0, ',', ' ') }} DA
+                            </div>
+                        </div>
 
-                        <span class="text-secondary">
-                            Sous-total
-                        </span>
+                        {{-- TRUST --}}
+                        <div class="mt-4 p-3 rounded-3" style="background: #15121c;">
 
-                        <span>
-                            {{ number_format($cart->subtotal, 0, ',', ' ') }}
-                            DA
-                        </span>
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <i class="bi bi-shield-check" style="color: #a855f7;"></i>
+                                <small class="text-white fw-semibold">
+                                    Commande sécurisée
+                                </small>
+                            </div>
 
-                    </div>
-
-
-                    <div class="d-flex justify-content-between mb-3">
-
-                        <span class="text-secondary">
-                            Livraison
-                        </span>
-
-                        <span>
-                            Nous vous confirmerons
-                           <br> les frais de livraison
-                           <br> par téléphone.
-                        </span>
-
-                    </div>
-
-
-                    <hr>
-
-
-                    <div class="d-flex justify-content-between align-items-center mt-3">
-
-                        <span class="fw-bold">
-                            Total
-                        </span>
-
-                        <span
-                            class="fw-bold fs-4"
-                            style="color: #a020f0;"
-                        >
-                            {{ number_format($cart->subtotal, 0, ',', ' ') }}
-                            DA
-                        </span>
+                            <small class="text-secondary">
+                                Vos informations sont utilisées uniquement pour traiter et livrer votre commande.
+                            </small>
+                        </div>
 
                     </div>
-
                 </div>
 
+                <a href="{{ route('cart.index') }}" class="btn btn-outline-secondary w-100 mt-3 py-3 rounded-3">
+                    <i class="bi bi-arrow-left me-2"></i>
+                    Retour au panier
+                </a>
+
             </div>
-
-
-            <a
-                href="{{ route('cart.index') }}"
-                class="btn btn-outline-secondary w-100 mt-3"
-            >
-                <i class="bi bi-arrow-left me-2"></i>
-                Retour au panier
-            </a>
-
         </div>
-
     </div>
-
-</div>
 
 @endsection

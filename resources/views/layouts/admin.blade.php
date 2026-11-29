@@ -154,11 +154,11 @@
 
         <!-- Footer -->
 
-        <footer class="bg-white text-center border-top py-3">
+        {{-- <footer class="bg-white text-center border-top py-3">
 
             ErebusGear © {{ date('Y') }}
 
-        </footer>
+        </footer> --}}
 
     </div>
 

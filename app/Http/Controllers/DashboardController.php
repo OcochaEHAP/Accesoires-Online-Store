@@ -25,18 +25,12 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
 
-        $outOfStockProducts = Product::with('variants')
-            ->get()
-            ->filter(fn ($product) => $product->variants->sum('stock') == 0)
-            ->take(5);
-
         return view('admin.dashboard', compact(
             'pendingOrders',
             'confirmedOrders',
             'totalRevenue',
             'productsCount',
-            'recentOrders',
-            'outOfStockProducts'
+            'recentOrders'
         ));
     }
 }

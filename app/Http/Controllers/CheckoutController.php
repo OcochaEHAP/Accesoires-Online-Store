@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Models\Cart;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -10,19 +11,16 @@ class CheckoutController extends Controller
 {
     private function getCart()
     {
-        return \App\Models\Cart::firstOrCreate([
+        return Cart::firstOrCreate([
             'session_id' => session()->getId(),
         ]);
     }
-
 
     public function index()
     {
         $cart = $this->getCart();
 
-        $cart->load([
-            'items.variant.product.images'
-        ]);
+        $cart->load('items.product.images');
 
         if ($cart->items->isEmpty()) {
             return redirect()
@@ -32,7 +30,6 @@ class CheckoutController extends Controller
 
         return view('checkout.index', compact('cart'));
     }
-
 
     public function store(Request $request)
     {
@@ -44,18 +41,15 @@ class CheckoutController extends Controller
             'note' => ['nullable', 'string', 'max:1000'],
         ]);
 
-
         $cart = $this->getCart();
 
-        $cart->load([
-            'items.variant.product'
-        ]);
-
+        $cart->load('items.product');
 
         if ($cart->items->isEmpty()) {
-            return back()->with('error', 'Votre panier est vide.');
+            return redirect()
+                ->route('cart.index')
+                ->with('error', 'Votre panier est vide.');
         }
-
 
         $order = DB::transaction(function () use ($request, $cart) {
 
@@ -63,28 +57,19 @@ class CheckoutController extends Controller
             $subtotal = 0;
 
             foreach ($cart->items as $item) {
-
-                $variant = $item->variant;
-
-                if (!$variant) {
-                    throw new \Exception('Une variante du panier est introuvable.');
-                }
-
-                if ($item->quantity > $variant->stock) {
+                if (!$item->product) {
                     throw new \Exception(
-                        'Stock insuffisant pour : ' . $variant->product->name
+                        'Un produit de votre panier est introuvable.'
                     );
                 }
 
                 $subtotal += $item->price * $item->quantity;
             }
 
-
-            // For now delivery is free
+            // Delivery fee
             $deliveryFee = 0;
 
             $total = $subtotal + $deliveryFee;
-
 
             // Create order
             $order = Order::create([
@@ -101,17 +86,17 @@ class CheckoutController extends Controller
                 'status' => 'pending',
             ]);
 
-
             // Create order items
             foreach ($cart->items as $item) {
 
-                $variant = $item->variant;
+                $product = $item->product;
 
                 $order->items()->create([
-                    'product_variant_id' => $variant->id,
+                    'product_id' => $product->id,
 
-                    'product_name' => $variant->product->name,
-                    'variant_name' => $variant->name,
+                    'product_name' => $product->name,
+
+                    'selected_options' => $item->selected_options,
 
                     'quantity' => $item->quantity,
 
@@ -119,29 +104,23 @@ class CheckoutController extends Controller
 
                     'total' => $item->price * $item->quantity,
                 ]);
-
-
-                
-
             }
-
 
             // Empty cart
             $cart->items()->delete();
 
-
             return $order;
         });
-
 
         return redirect()
             ->route('checkout.confirmation', $order)
             ->with('success', 'Votre commande a été enregistrée.');
     }
 
-
     public function confirmation(Order $order)
     {
+        $order->load('items');
+
         return view('checkout.confirmation', compact('order'));
     }
 }

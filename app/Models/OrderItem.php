@@ -12,12 +12,16 @@ class OrderItem extends Model
 
     protected $fillable = [
         'order_id',
-        'product_variant_id',
+        'product_id',
         'product_name',
-        'variant_name',
+        'selected_options',
         'quantity',
         'price',
         'total',
+    ];
+
+    protected $casts = [
+        'selected_options' => 'array',
     ];
 
     public function order(): BelongsTo
@@ -25,15 +29,9 @@ class OrderItem extends Model
         return $this->belongsTo(Order::class);
     }
 
-      public function variant(): BelongsTo
-    {
-        return $this->belongsTo(
-            ProductVariant::class,
-            'product_variant_id',
-            'id'
-        );
+
     }
 
 
 
-}
+
